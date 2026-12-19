@@ -164,10 +164,9 @@ P: Pausar / continuar
 
 <script>
 function show(id){
- document.querySelectorAll('.panel,#gameScreen')
- .forEach(e=>e.classList.add('hidden'));
- document.getElementById(id).classList.remove('hidden');
-}
+
+document.querySelectorAll('.panel,#gameScreen,#worldScreen')
+.forEach(e=>e.classList.add('hidden'));
 
 const defaults={
  duration:'600',difficulty:'normal',
@@ -239,7 +238,31 @@ function exitGame(){
  show('menu');
 }
 
-window.addEventListener('beforeunload',()=>{
+window.addEventListener('beforeunload',()=>{let worldModule=null;
+
+async function openWorld(){
+  show('worldScreen');
+
+  try{
+    if(worldModule) worldModule.disposeWorld();
+
+    worldModule=await import('./world.js');
+
+    worldModule.startWorld({
+      container:document.getElementById('worldGame')
+    });
+  }catch(error){
+    console.error(error);
+    alert('Error cargando el mundo: '+error.message);
+  }
+}
+
+function exitWorld(){
+  if(worldModule) worldModule.disposeWorld();
+  worldModule=null;
+  show('menu');
+}
+
  if(gameModule)gameModule.dispose();
 });
 </script>
