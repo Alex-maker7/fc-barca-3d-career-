@@ -59,6 +59,7 @@ select{width:90%;max-width:350px}
 <div id="menu" class="panel">
 <h2>🏟️ MENÚ PRINCIPAL</h2>
 <button onclick="show('match')">⚽ JUGAR PARTIDO</button>
+ <button onclick="openWorld()">🌍 MUNDO ABIERTO</button>
 <button onclick="show('career')">🏆 MODO CARRERA</button>
 <button onclick="show('tournaments')">🌍 TORNEOS</button>
 <button onclick="show('settings')">⚙️ AJUSTES</button>
@@ -136,6 +137,13 @@ select{width:90%;max-width:350px}
 </div>
 
 <div id="gameScreen" class="hidden">
+ <div id="worldScreen" class="hidden">
+  <h2>🌍 BARCELONA 3D</h2>
+  <div id="worldGame" style="width:100%;height:70vh;min-height:380px"></div>
+  <p>W A S D: Moverse | SHIFT: Correr</p>
+  <button onclick="exitWorld()">VOLVER AL MENÚ</button>
+</div>
+ 
 <div id="game">
 <div id="score">0 - 0 | 10:00</div>
 <div id="message">⚽ CARGANDO...</div>
