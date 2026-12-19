@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FC BARÇA 3D CAREER V2.0</title>
+<title>FC BARÇA 3D CAREER</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -28,11 +29,14 @@ button:hover{background:#ffe17b}
 .hidden{display:none!important}
 label{display:block;margin:13px}
 select{width:90%;max-width:350px}
-#game{
+.small{color:#b9cbe0;font-size:13px}
+#game,#worldGame{
  width:100%;height:68vh;min-height:380px;
  position:relative;overflow:hidden;background:#173b2a
 }
-#game canvas{width:100%;height:100%;display:block}
+#game canvas,#worldGame canvas{
+ width:100%;height:100%;display:block
+}
 #score{
  position:absolute;top:10px;left:50%;
  transform:translateX(-50%);
@@ -48,15 +52,15 @@ select{width:90%;max-width:350px}
 }
 #gameControls{padding:10px;background:#102747}
 #help{padding:12px;line-height:1.8}
-.small{color:#b9cbe0;font-size:13px}
 </style>
 </head>
+
 <body>
 
 <h1>🔵🔴 FC BARÇA 3D CAREER</h1>
-<p class="small">VERSION 2.0 · FOOTBALL EXPERIENCE</p>
+<p class="small">OPEN WORLD · FOOTBALL EXPERIENCE</p>
 
-
+<!-- MENÚ -->
 <div id="menu" class="panel">
 <h2>🏟️ MENÚ PRINCIPAL</h2>
 <button onclick="show('match')">⚽ JUGAR PARTIDO</button>
@@ -66,8 +70,10 @@ select{width:90%;max-width:350px}
 <button onclick="show('settings')">⚙️ AJUSTES</button>
 </div>
 
+<!-- PARTIDOS -->
 <div id="match" class="panel hidden">
 <h2>⚽ ELIGE TU PARTIDO</h2>
+
 <label>Tu equipo
 <select id="team">
 <option value="barca">FC Barcelona</option>
@@ -79,7 +85,9 @@ select{width:90%;max-width:350px}
 <option value="bayern">Bayern Múnich</option>
 <option value="liverpool">Liverpool</option>
 <option value="arsenal">Arsenal</option>
-</select></label>
+</select>
+</label>
+
 <label>Rival
 <select id="rival">
 <option value="madrid">Real Madrid</option>
@@ -91,13 +99,17 @@ select{width:90%;max-width:350px}
 <option value="bayern">Bayern Múnich</option>
 <option value="liverpool">Liverpool</option>
 <option value="arsenal">Arsenal</option>
-</select></label>
+</select>
+</label>
+
 <button onclick="startGame()">🚀 EMPEZAR PARTIDO</button>
 <button onclick="show('menu')">VOLVER</button>
 </div>
 
+<!-- AJUSTES -->
 <div id="settings" class="panel hidden">
 <h2>⚙️ AJUSTES</h2>
+
 <label>Duración
 <select id="duration">
 <option value="180">3 minutos</option>
@@ -106,45 +118,54 @@ select{width:90%;max-width:350px}
 <option value="900">15 minutos</option>
 <option value="1800">30 minutos</option>
 <option value="5400">90 minutos</option>
-</select></label>
+</select>
+</label>
+
 <label>Dificultad
 <select id="difficulty">
 <option value="easy">Fácil</option>
 <option value="normal" selected>Normal</option>
 <option value="hard">Difícil</option>
-</select></label>
+</select>
+</label>
+
 <label>Cámara
 <select id="cameraMode">
 <option value="close">Cerca</option>
 <option value="far" selected>Lejos</option>
-</select></label>
+</select>
+</label>
+
 <button onclick="saveSettings()">GUARDAR AJUSTES</button>
 <button onclick="show('menu')">VOLVER</button>
 <p id="saved"></p>
 </div>
 
+<!-- CARRERA -->
 <div id="career" class="panel hidden">
 <h2>🏆 MODO CARRERA</h2>
 <p>Tu aventura como entrenador empieza aquí.</p>
-<p>Próximamente: temporadas, fichajes, contratos y clasificación.</p>
+<p>Próximamente: temporadas, fichajes y contratos.</p>
 <button onclick="show('menu')">VOLVER</button>
 </div>
 
+<!-- TORNEOS -->
 <div id="tournaments" class="panel hidden">
 <h2>🌍 TORNEOS</h2>
 <p>Champions League · Liga · Copa</p>
-<p>Próximamente: competiciones completas.</p>
 <button onclick="show('menu')">VOLVER</button>
 </div>
 
-<div id="gameScreen" class="hidden">
- <div id="worldScreen" class="hidden">
-  <h2>🌍 BARCELONA 3D</h2>
-  <div id="worldGame" style="width:100%;height:70vh;min-height:380px"></div>
-  <p>W A S D: Moverse | SHIFT: Correr</p>
-  <button onclick="exitWorld()">VOLVER AL MENÚ</button>
+<!-- OPEN WORLD -->
+<div id="worldScreen" class="hidden">
+<h2>🌍 BARCELONA 3D</h2>
+<div id="worldGame"></div>
+<p>W A S D: Moverse | SHIFT: Correr</p>
+<button onclick="exitWorld()">VOLVER AL MENÚ</button>
 </div>
- 
+
+<!-- PARTIDO 3D -->
+<div id="gameScreen" class="hidden">
 <div id="game">
 <div id="score">0 - 0 | 10:00</div>
 <div id="message">⚽ CARGANDO...</div>
@@ -156,21 +177,25 @@ select{width:90%;max-width:350px}
 <b>🎮 CONTROLES</b><br>
 W A S D: Moverse<br>
 SHIFT: Correr<br>
-ESPACIO: Chutar (mantener para cargar potencia)<br>
+ESPACIO: Chutar<br>
 E: Pasar<br>
-P: Pausar / continuar
+P: Pausar
 </div>
 </div>
 </div>
 
 <script>
-function show(id){
+const $ = id => document.getElementById(id);
 
-document.querySelectorAll('.panel,#gameScreen,#worldScreen')
-.forEach(e=>e.classList.add('hidden'));
+function show(id){
+ document.querySelectorAll('.panel,#gameScreen,#worldScreen')
+ .forEach(e=>e.classList.add('hidden'));
+ $(id).classList.remove('hidden');
+}
 
 const defaults={
- duration:'600',difficulty:'normal',
+ duration:'600',
+ difficulty:'normal',
  camera:'far'
 };
 
@@ -183,89 +208,81 @@ try{
  };
 }catch(e){}
 
-duration.value=settings.duration;
-difficulty.value=settings.difficulty;
-cameraMode.value=settings.camera;
+$('duration').value=settings.duration;
+$('difficulty').value=settings.difficulty;
+$('cameraMode').value=settings.camera;
 
 function saveSettings(){
  settings={
-  duration:duration.value,
-  difficulty:difficulty.value,
-  camera:cameraMode.value
+  duration:$('duration').value,
+  difficulty:$('difficulty').value,
+  camera:$('cameraMode').value
  };
  localStorage.setItem('fcSettings',JSON.stringify(settings));
- saved.textContent='✅ Ajustes guardados';
+ $('saved').textContent='✅ Ajustes guardados';
 }
 
 let gameModule=null;
+let worldModule=null;
 
 async function startGame(){
- if(team.value===rival.value){
+ if($('team').value===$('rival').value){
   alert('¡Elige dos equipos diferentes!');
   return;
  }
 
  show('gameScreen');
- document.getElementById('message').textContent='⚽ PREPARANDO EL ESTADIO...';
+ $('message').textContent='⚽ PREPARANDO EL ESTADIO...';
 
  try{
   if(gameModule)gameModule.dispose();
 
-  const module=await import('./football.js');
-  gameModule=module;
+  gameModule=await import('./football.js');
 
-  module.startFootball({
-   container:document.getElementById('game'),
-   team:team.value,
-   rival:rival.value,
-   duration:Number(duration.value),
-   difficulty:difficulty.value,
-   camera:cameraMode.value
+  gameModule.startFootball({
+   container:$('game'),
+   team:$('team').value,
+   rival:$('rival').value,
+   duration:Number($('duration').value),
+   difficulty:$('difficulty').value,
+   camera:$('cameraMode').value
   });
  }catch(error){
   console.error(error);
-  document.getElementById('message').textContent=
-   'ERROR: '+error.message;
+  $('message').textContent='ERROR: '+error.message;
  }
 }
 
-function pauseGame(){
- if(gameModule)gameModule.togglePause();
-}
-
-function exitGame(){
- if(gameModule)gameModule.dispose();
- gameModule=null;
- show('menu');
-}
-
-window.addEventListener('beforeunload',()=>{let worldModule=null;
-
 async function openWorld(){
-  show('worldScreen');
+ show('worldScreen');
 
-  try{
-    if(worldModule) worldModule.disposeWorld();
+ try{
+  if(worldModule)worldModule.disposeWorld();
 
-    worldModule=await import('./world.js');
+  worldModule=await import('./world.js');
 
-    worldModule.startWorld({
-      container:document.getElementById('worldGame')
-    });
-  }catch(error){
-    console.error(error);
-    alert('Error cargando el mundo: '+error.message);
-  }
+  worldModule.startWorld({
+   container:$('worldGame')
+  });
+ }catch(error){
+  console.error(error);
+  $('worldScreen').insertAdjacentHTML(
+   'beforeend',
+   '<p style="color:#ff7777">ERROR: '+error.message+'</p>'
+  );
+ }
 }
 
 function exitWorld(){
-  if(worldModule) worldModule.disposeWorld();
+ if(worldModule){
+  worldModule.disposeWorld();
   worldModule=null;
-  show('menu');
+ }
+ show('menu');
 }
 
- if(gameModule)gameModule.dispose();
-});
-</script>
-</body>
-</html>
+function pauseGame(){
+ if(gameModule && gameModule.togglePause){
+  gameModule.togglePause();
+ }
+}
