@@ -719,3 +719,58 @@ export function startWorld(options){
 // ------------------------------------------------
 
 export function disposeWorld(){
+  running=false;
+
+  if(animation){
+    cancelAnimationFrame(animation);
+    animation=null;
+  }
+
+  window.removeEventListener('keydown',onKeyDown);
+  window.removeEventListener('keyup',onKeyUp);
+
+  keys={};
+  driving=false;
+  doorAmount=0;
+
+  if(renderer){
+    renderer.dispose();
+
+    if(renderer.domElement.parentNode){
+      renderer.domElement.parentNode.removeChild(
+        renderer.domElement
+      );
+    }
+
+    renderer=null;
+  }
+
+  if(scene){
+    scene.traverse((object)=>{
+      if(object.geometry){
+        object.geometry.dispose();
+      }
+
+      if(object.material){
+        const materials=Array.isArray(object.material)
+          ? object.material
+          : [object.material];
+
+        materials.forEach((material)=>{
+          if(material.map) material.map.dispose();
+          material.dispose();
+        });
+      }
+    });
+
+    scene=null;
+  }
+
+  player=null;
+  car=null;
+  camera=null;
+  clock=null;
+  doorLeft=null;
+  doorRight=null;
+  container=null;
+}
