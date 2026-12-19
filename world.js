@@ -14,6 +14,10 @@ const AIRPORT_FRONT=-107.3;
 const HOUSE_X=70;
 const HOUSE_Z=55;
 
+// ------------------------------------------------
+// FUNCIONES GENERALES
+// ------------------------------------------------
+
 function box(w,h,d,color,x,y,z,parent=scene){
  const mesh=new THREE.Mesh(
   new THREE.BoxGeometry(w,h,d),
@@ -30,45 +34,6 @@ function box(w,h,d,color,x,y,z,parent=scene){
 
 function createCity(){
 
- // ------------------------------------------------
-// TORRE EIFFEL - PARÍS
-// ------------------------------------------------
-
-function createEiffelTower(){
-
- const x=-55;
- const z=-55;
-
- // Base
- box(18,1,18,0x777777,x,.5,z);
-
- // Cuatro patas
- for(const px of [-6,6]){
-  for(const pz of [-6,6]){
-   const leg=new THREE.Mesh(
-    new THREE.CylinderGeometry(.35,1.1,22,8),
-    new THREE.MeshStandardMaterial({color:0x76513a})
-   );
-
-   leg.position.set(x+px,11,z+pz);
-   scene.add(leg);
-  }
- }
-
- // Plataformas
- box(13,1,13,0x76513a,x,8,z);
- box(8,1,8,0x76513a,x,17,z);
-
- // Antena
- const antenna=new THREE.Mesh(
-  new THREE.CylinderGeometry(.15,.35,12,8),
-  new THREE.MeshStandardMaterial({color:0x76513a})
- );
-
- antenna.position.set(x,29,z);
- scene.add(antenna);
-}
-
  box(300,.2,300,0x55585d,0,-.2,0);
  box(18,.1,300,0x292d32,0,-.05,0);
  box(300,.1,18,0x292d32,0,-.04,0);
@@ -81,7 +46,6 @@ function createEiffelTower(){
   [-65,20,0,0xd8d0c5],
   [65,16,0,0xc8d4db],
   [-70,12,-65,0xe5dfd4],
-  [70,18,-65,0xd2c7b9],
   [-70,15,65,0xd5d9d4],
   [70,20,65,0xe4d5c7]
  ];
@@ -111,41 +75,79 @@ function createEiffelTower(){
  for(let i=0;i<20;i++){
   const x=(i%10)*17-80;
   const z=Math.floor(i/10)*40-15;
+
   box(1,5,1,0x79502c,x,2.5,z);
 
   const leaves=new THREE.Mesh(
    new THREE.SphereGeometry(4,8,8),
    new THREE.MeshStandardMaterial({color:0x238b43})
   );
+
   leaves.position.set(x,7,z);
   scene.add(leaves);
  }
 }
 
 // ------------------------------------------------
-// SPOTIFY CAMP NOU
+// TORRE EIFFEL - PARÍS
+// ------------------------------------------------
+
+function createEiffelTower(){
+
+ const x=70;
+ const z=-75;
+
+ // Base
+ box(18,1,18,0x777777,x,.5,z);
+
+ // Patas
+ for(const px of [-6,6]){
+  for(const pz of [-6,6]){
+
+   const leg=new THREE.Mesh(
+    new THREE.CylinderGeometry(.35,1.1,22,8),
+    new THREE.MeshStandardMaterial({color:0x76513a})
+   );
+
+   leg.position.set(x+px,11,z+pz);
+   scene.add(leg);
+  }
+ }
+
+ // Plataformas
+ box(13,1,13,0x76513a,x,8,z);
+ box(8,1,8,0x76513a,x,17,z);
+
+ // Antena
+ const antenna=new THREE.Mesh(
+  new THREE.CylinderGeometry(.15,.35,12,8),
+  new THREE.MeshStandardMaterial({color:0x76513a})
+ );
+
+ antenna.position.set(x,29,z);
+ scene.add(antenna);
+}
+
+// ------------------------------------------------
+// ESTADIO CAMP NOU
 // ------------------------------------------------
 
 function createCampNou(){
 
  const z=100;
 
- // Plataforma
  box(82,1,65,0x777777,0,.4,z);
 
- // Exterior moderno
  box(75,13,5,0x183a68,0,7,z-30);
  box(75,13,5,0x183a68,0,7,z+30);
  box(5,13,55,0x183a68,-35,7,z);
  box(5,13,55,0x183a68,35,7,z);
 
- // Fachada de cristal
  for(let x=-32;x<=32;x+=4){
   box(.4,12,.2,0x9bd5ed,x,7,z-32);
   box(.4,12,.2,0x9bd5ed,x,7,z+32);
  }
 
- // Gradas por niveles
  const levels=[
   {y:3,w:57,d:43,h:4,c:0x233d72},
   {y:7,w:65,d:51,h:4,c:0x173b78},
@@ -159,7 +161,6 @@ function createCampNou(){
   box(4,level.h,level.d,level.c,29,level.y,z);
  }
 
- // Cubierta
  box(82,2,7,0xdce5eb,0,17,z-30);
  box(82,2,7,0xdce5eb,0,17,z+30);
  box(7,2,48,0xdce5eb,-37,17,z);
@@ -179,29 +180,25 @@ function createCampNou(){
   new THREE.TorusGeometry(4,.12,8,48),
   new THREE.MeshStandardMaterial({color:0xffffff})
  );
+
  circle.rotation.x=Math.PI/2;
  circle.position.set(0,1.15,z);
  scene.add(circle);
 
- // Nombre del estadio
- const sign=box(34,3,.6,0x173b78,0,20,z-34);
- sign.material.emissive=new THREE.Color(0x102850);
-
- // Entrada principal
+ box(34,3,.6,0x173b78,0,20,z-34);
  box(15,8,1,0x80c7e9,0,4,z-33);
 
- // Túnel de vestuarios
+ // Túnel
  box(8,5,12,0x26364d,0,2.5,z+40);
  box(10,.5,13,0xaaaaaa,0,5,z+40);
 
- // Vestuario y taquillas
+ // Vestuario
  box(14,5,12,0x9aadb8,0,2.5,z+53);
 
  for(let x=-5;x<=5;x+=2.5){
   box(1.5,3,.5,0x263b57,x,2.2,z+47);
  }
 
- // Puertas principales
  box(4,6,.3,0x8bdcff,-2,3,z-33);
  box(4,6,.3,0x8bdcff,2,3,z-33);
 }
@@ -239,6 +236,25 @@ function createHouse(){
  box(5,4,.2,0x75c9ed,
   HOUSE_X+6,4,HOUSE_Z-depth/2-.12);
 
+ // Ventana panorámica
+ const panorama=new THREE.Mesh(
+  new THREE.BoxGeometry(10,5,.25),
+  new THREE.MeshPhysicalMaterial({
+   color:0x8bdcff,
+   transparent:true,
+   opacity:.35,
+   roughness:.1
+  })
+ );
+
+ panorama.position.set(
+  HOUSE_X,
+  5,
+  HOUSE_Z-depth/2-.2
+ );
+
+ scene.add(panorama);
+
  // Puerta
  box(2.5,5,.3,0x70462c,
   HOUSE_X,2.5,HOUSE_Z-depth/2-.25);
@@ -270,7 +286,7 @@ function createHouse(){
    HOUSE_X+18,2,HOUSE_Z-14.6);
  }
 
- // Jardín y árboles
+ // Árboles
  for(let i=0;i<5;i++){
   const x=HOUSE_X-17+i*8;
 
@@ -280,6 +296,7 @@ function createHouse(){
    new THREE.SphereGeometry(2,8,8),
    new THREE.MeshStandardMaterial({color:0x25843a})
   );
+
   tree.position.set(x,4,HOUSE_Z+22);
   scene.add(tree);
  }
@@ -310,11 +327,11 @@ function createCar(){
   emissive:0x550000
  });
 
- // Carrocería
  const base=new THREE.Mesh(
   new THREE.BoxGeometry(2.2,.7,4.3),
   black
  );
+
  base.position.y=.8;
  car.add(base);
 
@@ -322,41 +339,42 @@ function createCar(){
   new THREE.BoxGeometry(1.8,.85,2.3),
   glass
  );
+
  cabin.position.set(0,1.45,-.1);
  car.add(cabin);
 
- // Techo
  const roof=new THREE.Mesh(
   new THREE.BoxGeometry(1.85,.15,2.2),
   black
  );
+
  roof.position.set(0,1.9,-.1);
  car.add(roof);
 
- // Capó
  const hood=new THREE.Mesh(
   new THREE.BoxGeometry(2.05,.18,1.2),
   black
  );
+
  hood.position.set(0,1.05,1.45);
  car.add(hood);
 
- // Luces delanteras y traseras
  for(const x of [-.75,.75]){
   const front=new THREE.Mesh(
    new THREE.BoxGeometry(.5,.12,.08),red
   );
+
   front.position.set(x,1,2.17);
   car.add(front);
 
   const rear=new THREE.Mesh(
    new THREE.BoxGeometry(.5,.12,.08),red
   );
+
   rear.position.set(x,1,-2.17);
   car.add(rear);
  }
 
- // Ruedas
  const tireMaterial=new THREE.MeshStandardMaterial({
   color:0x080808,
   roughness:.9
@@ -435,20 +453,22 @@ function createPlayer(){
   new THREE.CapsuleGeometry(.62,.9,4,12),
   blue
  );
+
  body.position.y=1.65;
  player.add(body);
 
- // Franjas de la camiseta
+ // Franjas
  for(const x of [-.4,-.2,.2,.4]){
   const stripe=new THREE.Mesh(
    new THREE.BoxGeometry(.12,1.2,.035),
    red
   );
+
   stripe.position.set(x,1.65,.58);
   player.add(stripe);
  }
 
- // Dorsal visible
+ // Dorsal
  const canvas=document.createElement('canvas');
  canvas.width=256;
  canvas.height=256;
@@ -470,6 +490,7 @@ function createPlayer(){
    side:THREE.DoubleSide
   })
  );
+
  number.position.set(0,1.7,.63);
  player.add(number);
 
@@ -477,6 +498,7 @@ function createPlayer(){
   new THREE.BoxGeometry(1.05,.55,.65),
   shorts
  );
+
  pants.position.y=.75;
  player.add(pants);
 
@@ -485,6 +507,7 @@ function createPlayer(){
    new THREE.CylinderGeometry(.19,.17,.75,10),
    skin
   );
+
   leg.position.set(x,.25,0);
   player.add(leg);
 
@@ -492,6 +515,7 @@ function createPlayer(){
    new THREE.BoxGeometry(.38,.2,.55),
    boots
   );
+
   boot.position.set(x,.02,.13);
   player.add(boot);
  }
@@ -500,6 +524,7 @@ function createPlayer(){
   new THREE.SphereGeometry(.52,16,16),
   skin
  );
+
  head.position.y=2.75;
  player.add(head);
 
@@ -510,6 +535,7 @@ function createPlayer(){
   ),
   new THREE.MeshStandardMaterial({color:0x302018})
  );
+
  hair.position.y=3.08;
  player.add(hair);
 
@@ -518,7 +544,7 @@ function createPlayer(){
 }
 
 // ------------------------------------------------
-// AEROPUERTO Y PUERTAS
+// AEROPUERTO
 // ------------------------------------------------
 
 function createAirport(){
@@ -541,6 +567,7 @@ function createAirport(){
    new THREE.BoxGeometry(32.5,7,.3),
    glass
   );
+
   panel.position.set(x,6,AIRPORT_FRONT);
   scene.add(panel);
  }
@@ -587,7 +614,6 @@ function onKeyDown(e){
  if(e.code==='KeyF'&&!e.repeat){
   toggleCar();
  }
-
 }
 
 function onKeyUp(e){
@@ -596,14 +622,18 @@ function onKeyUp(e){
 
 function toggleCar(){
 
+ if(!car)return;
+
  if(driving){
   driving=false;
   player.visible=true;
+
   player.position.set(
    car.position.x+2.5,
    0,
    car.position.z
   );
+
   return;
  }
 
@@ -632,9 +662,7 @@ function moveWorld(dt){
 
   const speed=keys.ShiftLeft?25:15;
 
-  car.position.addScaledVector(
-   direction,speed*dt
-  );
+  car.position.addScaledVector(direction,speed*dt);
 
   car.rotation.y=Math.atan2(
    direction.x,direction.z
@@ -734,9 +762,9 @@ export function startWorld(options){
  sun.position.set(40,80,30);
  scene.add(sun);
 
-createCity();
-createEiffelTower();
-createCampNou();
+ createCity();
+ createEiffelTower();
+ createCampNou();
  createHouse();
  createAirport();
  createPlayer();
@@ -759,58 +787,59 @@ createCampNou();
 // ------------------------------------------------
 
 export function disposeWorld(){
-  running=false;
 
-  if(animation){
-    cancelAnimationFrame(animation);
-    animation=null;
+ running=false;
+
+ if(animation){
+  cancelAnimationFrame(animation);
+  animation=null;
+ }
+
+ window.removeEventListener('keydown',onKeyDown);
+ window.removeEventListener('keyup',onKeyUp);
+
+ keys={};
+ driving=false;
+ doorAmount=0;
+
+ if(renderer){
+  renderer.dispose();
+
+  if(renderer.domElement.parentNode){
+   renderer.domElement.parentNode.removeChild(
+    renderer.domElement
+   );
   }
 
-  window.removeEventListener('keydown',onKeyDown);
-  window.removeEventListener('keyup',onKeyUp);
+  renderer=null;
+ }
 
-  keys={};
-  driving=false;
-  doorAmount=0;
+ if(scene){
+  scene.traverse((object)=>{
+   if(object.geometry){
+    object.geometry.dispose();
+   }
 
-  if(renderer){
-    renderer.dispose();
+   if(object.material){
+    const materials=Array.isArray(object.material)
+     ? object.material
+     : [object.material];
 
-    if(renderer.domElement.parentNode){
-      renderer.domElement.parentNode.removeChild(
-        renderer.domElement
-      );
-    }
-
-    renderer=null;
-  }
-
-  if(scene){
-    scene.traverse((object)=>{
-      if(object.geometry){
-        object.geometry.dispose();
-      }
-
-      if(object.material){
-        const materials=Array.isArray(object.material)
-          ? object.material
-          : [object.material];
-
-        materials.forEach((material)=>{
-          if(material.map) material.map.dispose();
-          material.dispose();
-        });
-      }
+    materials.forEach((material)=>{
+     if(material.map)material.map.dispose();
+     material.dispose();
     });
+   }
+  });
 
-    scene=null;
-  }
+  scene=null;
+ }
 
-  player=null;
-  car=null;
-  camera=null;
-  clock=null;
-  doorLeft=null;
-  doorRight=null;
-  container=null;
+ player=null;
+ car=null;
+ camera=null;
+ clock=null;
+ doorLeft=null;
+ doorRight=null;
+ container=null;
 }
