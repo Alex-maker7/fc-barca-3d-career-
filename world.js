@@ -30,6 +30,45 @@ function box(w,h,d,color,x,y,z,parent=scene){
 
 function createCity(){
 
+ // ------------------------------------------------
+// TORRE EIFFEL - PARÍS
+// ------------------------------------------------
+
+function createEiffelTower(){
+
+ const x=-55;
+ const z=-55;
+
+ // Base
+ box(18,1,18,0x777777,x,.5,z);
+
+ // Cuatro patas
+ for(const px of [-6,6]){
+  for(const pz of [-6,6]){
+   const leg=new THREE.Mesh(
+    new THREE.CylinderGeometry(.35,1.1,22,8),
+    new THREE.MeshStandardMaterial({color:0x76513a})
+   );
+
+   leg.position.set(x+px,11,z+pz);
+   scene.add(leg);
+  }
+ }
+
+ // Plataformas
+ box(13,1,13,0x76513a,x,8,z);
+ box(8,1,8,0x76513a,x,17,z);
+
+ // Antena
+ const antenna=new THREE.Mesh(
+  new THREE.CylinderGeometry(.15,.35,12,8),
+  new THREE.MeshStandardMaterial({color:0x76513a})
+ );
+
+ antenna.position.set(x,29,z);
+ scene.add(antenna);
+}
+
  box(300,.2,300,0x55585d,0,-.2,0);
  box(18,.1,300,0x292d32,0,-.05,0);
  box(300,.1,18,0x292d32,0,-.04,0);
@@ -695,8 +734,9 @@ export function startWorld(options){
  sun.position.set(40,80,30);
  scene.add(sun);
 
- createCity();
- createCampNou();
+createCity();
+createEiffelTower();
+createCampNou();
  createHouse();
  createAirport();
  createPlayer();
