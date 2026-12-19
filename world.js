@@ -719,18 +719,3 @@ export function startWorld(options){
 // ------------------------------------------------
 
 export function disposeWorld(){
-
- running=false;
- cancelAnimationFrame(animation);
-
- window.removeEventListener('keydown',onKeyDown);
- window.removeEventListener('keyup',onKeyUp);
-
- if(renderer){
-  renderer.dispose();
-  renderer.domElement.remove();
-  renderer=null;
- }
-
- keys={};
- driving=false;
