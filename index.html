@@ -5,353 +5,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FC BARÇA 3D CAREER</title>
-
+<title>FC BARÇA 3D CAREER 2026/27</title>
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#07152c;
- color:white;
- font-family:Arial,sans-serif;
- text-align:center
-}
-
-h1{
- color:#edc342;
- font-size:clamp(23px,5vw,38px)
-}
-
-button,select,input{
- padding:12px;
- margin:6px;
- border:0;
- border-radius:9px;
- font-size:15px
-}
-
-button{
- background:#edc342;
- color:#07152c;
- font-weight:bold;
- cursor:pointer
-}
-
+body{margin:0;background:#07152c;color:white;font-family:Arial,sans-serif;text-align:center}
+h1{color:#edc342;font-size:clamp(23px,5vw,38px)}
+button,select,input{padding:12px;margin:6px;border:0;border-radius:9px;font-size:15px}
+button{background:#edc342;color:#07152c;font-weight:bold;cursor:pointer}
 button:hover{background:#ffe17b}
-
-.panel{
- max-width:700px;
- margin:20px auto;
- padding:20px;
- background:#102747;
- border-radius:15px
-}
-
+.panel{max-width:700px;margin:20px auto;padding:20px;background:#102747;border-radius:15px}
 .hidden{display:none!important}
-
-label{
- display:block;
- margin:13px
-}
-
-select,input{
- width:90%;
- max-width:350px
-}
-
-.small{
- color:#b9cbe0;
- font-size:13px
-}
-
-.kit{
- background:linear-gradient(
-  90deg,
-  #073b91 0%,
-  #073b91 33%,
-  #a50044 33%,
-  #a50044 66%,
-  #073b91 66%
- );
- border:3px solid #edc342;
- border-radius:15px;
- width:145px;
- height:165px;
- margin:20px auto;
- display:flex;
- align-items:center;
- justify-content:center;
- flex-direction:column;
- box-shadow:0 5px 20px #0008
-}
-
-.kit span{
- font-size:45px;
- font-weight:bold;
- text-shadow:2px 2px 5px black
-}
-
-.kit small{
- font-weight:bold;
- text-shadow:1px 1px 4px black
-}
-
-#game,#worldGame{
- width:100%;
- height:68vh;
- min-height:380px;
- position:relative;
- overflow:hidden;
- background:#173b2a
-}
-
-#game canvas,#worldGame canvas{
- width:100%;
- height:100%;
- display:block
-}
-
-#score{
- position:absolute;
- top:10px;
- left:50%;
- transform:translateX(-50%);
- background:#07152cee;
- padding:12px 20px;
- border-radius:10px;
- z-index:2;
- font-weight:bold;
- white-space:nowrap
-}
-
-#message{
- position:absolute;
- top:43%;
- width:100%;
- color:#edc342;
- font-size:clamp(20px,5vw,32px);
- font-weight:bold;
- pointer-events:none;
- text-shadow:2px 2px 5px black;
- z-index:3
-}
-
-#gameControls{
- padding:10px;
- background:#102747
-}
-
-#help{
- padding:12px;
- line-height:1.8
-}
-
-.city-title{
- color:#edc342;
- font-size:22px
-}
+label{display:block;margin:13px}
+select,input{width:90%;max-width:350px}
+.small{color:#b9cbe0;font-size:13px}
+.house{background:#17375d;border-radius:12px;padding:14px;margin:12px auto;max-width:520px}
+.house h3{color:#edc342}
+#worldGame,#game{width:100%;height:68vh;min-height:380px;position:relative;overflow:hidden;background:#173b2a}
+#worldGame canvas,#game canvas{width:100%;height:100%;display:block}
+#game{height:68vh}
+#score{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#07152cee;padding:12px 20px;border-radius:10px;z-index:2;font-weight:bold;white-space:nowrap}
+#message{position:absolute;top:43%;width:100%;color:#edc342;font-size:clamp(20px,5vw,32px);font-weight:bold;pointer-events:none;text-shadow:2px 2px 5px black;z-index:3}
+#help{padding:12px;line-height:1.8}
 </style>
 </head>
-
 <body>
 
 <h1>🔵🔴 FC BARÇA 3D CAREER</h1>
 <p class="small">TEMPORADA 2026/27 · OPEN WORLD · FOOTBALL EXPERIENCE</p>
 
-<!-- CREAR JUGADOR -->
+<!-- CREAR FUTBOLISTA -->
 <div id="createScreen" class="panel">
-
 <h2>👤 CREA TU FUTBOLISTA</h2>
-
-<p>¡Bienvenido al FC Barcelona!</p>
-
-<div class="kit">
- <small>FC BARCELONA</small>
- <span id="previewNumber">10</span>
- <small id="previewName">TU NOMBRE</small>
+<p>Bienvenido al FC Barcelona</p>
+<div style="background:linear-gradient(90deg,#073b91 0 33%,#a50044 33% 66%,#073b91 66%);border:3px solid #edc342;border-radius:15px;width:145px;height:165px;margin:20px auto;display:flex;flex-direction:column;justify-content:center">
+<strong>FC BARCELONA</strong>
+<strong id="previewNumber" style="font-size:48px">10</strong>
+<strong id="previewName">JUGADOR</strong>
+</div>
+<label>Nombre
+<input id="playerName" maxlength="16" value="Jugador">
+</label>
+<label>Dorsal
+<select id="playerNumber">
+</select>
+</label>
+<label>Peinado
+<select id="playerHair">
+<option value="short">Pelo corto</option>
+<option value="long">Pelo largo</option>
+<option value="curly">Pelo rizado</option>
+<option value="spiky">Pelo de punta</option>
+</select>
+</label>
+<label>Botas
+<select id="playerBoots">
+<option value="black">Negras</option>
+<option value="white">Blancas</option>
+<option value="red">Rojas</option>
+<option value="blue">Azules</option>
+<option value="gold">Doradas</option>
+</select>
+</label>
+<button onclick="beginCareer()">CONTINUAR</button>
 </div>
 
-<label>
- Nombre del jugador
- <input id="playerName"
-  type="text"
-  maxlength="16"
-  placeholder="Escribe tu nombre"
-  value="Jugador">
-</label>
+<!-- COMPRA DE CASA OBLIGATORIA -->
+<div id="homeScreen" class="panel hidden">
+<h2>🏡 INMOBILIARIA DE BARCELONA</h2>
+<p>Antes de empezar tu vida como futbolista debes comprar tu primera casa.</p>
+<h2>💰 <span id="money">10.000</span> €</h2>
 
-<label>
- Elige tu dorsal
- <select id="playerNumber">
-  <option value="1">1</option>
-  <option value="2">2</option>
-  <option value="3">3</option>
-  <option value="4">4</option>
-  <option value="5">5</option>
-  <option value="6">6</option>
-  <option value="7">7</option>
-  <option value="8">8</option>
-  <option value="9">9</option>
-  <option value="10" selected>10</option>
-  <option value="11">11</option>
-  <option value="12">12</option>
-  <option value="13">13</option>
-  <option value="14">14</option>
-  <option value="15">15</option>
-  <option value="16">16</option>
-  <option value="17">17</option>
-  <option value="18">18</option>
-  <option value="19">19</option>
-  <option value="20">20</option>
-  <option value="21">21</option>
-  <option value="22">22</option>
-  <option value="23">23</option>
-  <option value="24">24</option>
-  <option value="25">25</option>
-  <option value="26">26</option>
-  <option value="27">27</option>
-  <option value="28">28</option>
-  <option value="29">29</option>
-  <option value="30">30</option>
-  <option value="31">31</option>
-  <option value="32">32</option>
-  <option value="33">33</option>
-  <option value="34">34</option>
-  <option value="35">35</option>
-  <option value="36">36</option>
-  <option value="37">37</option>
-  <option value="38">38</option>
-  <option value="39">39</option>
-  <option value="40">40</option>
-  <option value="41">41</option>
-  <option value="42">42</option>
-  <option value="43">43</option>
-  <option value="44">44</option>
-  <option value="45">45</option>
-  <option value="46">46</option>
-  <option value="47">47</option>
-  <option value="48">48</option>
-  <option value="49">49</option>
-  <option value="50">50</option>
-  <option value="51">51</option>
-  <option value="52">52</option>
-  <option value="53">53</option>
-  <option value="54">54</option>
-  <option value="55">55</option>
-  <option value="56">56</option>
-  <option value="57">57</option>
-  <option value="58">58</option>
-  <option value="59">59</option>
-  <option value="60">60</option>
-  <option value="61">61</option>
-  <option value="62">62</option>
-  <option value="63">63</option>
-  <option value="64">64</option>
-  <option value="65">65</option>
-  <option value="66">66</option>
-  <option value="67">67</option>
-  <option value="68">68</option>
-  <option value="69">69</option>
-  <option value="70">70</option>
-  <option value="71">71</option>
-  <option value="72">72</option>
-  <option value="73">73</option>
-  <option value="74">74</option>
-  <option value="75">75</option>
-  <option value="76">76</option>
-  <option value="77">77</option>
-  <option value="78">78</option>
-  <option value="79">79</option>
-  <option value="80">80</option>
-  <option value="81">81</option>
-  <option value="82">82</option>
-  <option value="83">83</option>
-  <option value="84">84</option>
-  <option value="85">85</option>
-  <option value="86">86</option>
-  <option value="87">87</option>
-  <option value="88">88</option>
-  <option value="89">89</option>
-  <option value="90">90</option>
-  <option value="91">91</option>
-  <option value="92">92</option>
-  <option value="93">93</option>
-  <option value="94">94</option>
-  <option value="95">95</option>
-  <option value="96">96</option>
-  <option value="97">97</option>
-  <option value="98">98</option>
-  <option value="99">99</option>
- </select>
-</label>
-
-<label>
- Peinado
- <select id="playerHair">
-  <option value="short">Pelo corto</option>
-  <option value="long">Pelo largo</option>
-  <option value="curly">Pelo rizado</option>
-  <option value="spiky">Pelo de punta</option>
- </select>
-</label>
-
-<label>
- Botas
- <select id="playerBoots">
-  <option value="black">Negras</option>
-  <option value="white">Blancas</option>
-  <option value="red">Rojas</option>
-  <option value="blue">Azules</option>
-  <option value="gold">Doradas</option>
- </select>
-</label>
-
-<p class="small">
- Equipación del FC Barcelona · Temporada 2026/27
-</p>
-
-<button onclick="playCareer()">⚽ JUGAR</button>
-<button onclick="show('menu')">IR AL MENÚ</button>
-
+<div class="house">
+<h3>🏠 CASA MODERNA CON PISCINA</h3>
+<p>Jardín, terraza y piscina privada.</p>
+<strong>6.500 €</strong><br>
+<button onclick="buyHouse('modern',6500)">COMPRAR CASA</button>
 </div>
 
-<!-- MENÚ PRINCIPAL -->
+<div class="house">
+<h3>🏰 MANSIÓN DE LUJO</h3>
+<p>Gran salón, varias habitaciones y piscina.</p>
+<strong>9.800 €</strong><br>
+<button onclick="buyHouse('mansion',9800)">COMPRAR MANSIÓN</button>
+</div>
+
+<div class="house">
+<h3>🏡 VILLA CON GARAJE PRIVADO</h3>
+<p>Jardín, terraza y garaje privado.</p>
+<strong>8.500 €</strong><br>
+<button onclick="buyHouse('villa',8500)">COMPRAR VILLA</button>
+</div>
+<p id="houseMessage"></p>
+</div>
+
+<!-- MUDANZA -->
+<div id="moveInScreen" class="panel hidden">
+<h2>🔑 ¡YA TIENES CASA!</h2>
+<p id="houseName"></p>
+<p>🖤 Tu CUPRA Raval negro está desbloqueado.</p>
+<p>¡Las llaves de tu nueva vida te esperan!</p>
+<button onclick="enterNewLife()">ENTRAR EN MI NUEVA VIDA</button>
+</div>
+
+<!-- MENÚ -->
 <div id="menu" class="panel hidden">
-
 <h2>🏟️ MENÚ PRINCIPAL</h2>
-
-<button onclick="show('createScreen')">
- 👤 CREAR JUGADOR
-</button>
-
-<button onclick="show('match')">
- ⚽ JUGAR PARTIDO
-</button>
-
-<button onclick="openWorld()">
- 🌍 OPEN WORLD
-</button>
-
-<button onclick="show('career')">
- 🏆 MODO CARRERA
-</button>
-
-<button onclick="show('tournaments')">
- 🌍 TORNEOS
-</button>
-
-<button onclick="show('settings')">
- ⚙️ AJUSTES
-</button>
-
+<p id="welcome"></p>
+<p>💰 <span id="menuMoney">0</span> €</p>
+<button onclick="openWorld()">🌍 OPEN WORLD</button>
+<button onclick="show('match')">⚽ JUGAR PARTIDO</button>
+<button onclick="show('career')">🏆 MODO CARRERA</button>
+<button onclick="show('tournaments')">🌍 TORNEOS</button>
+<button onclick="show('settings')">⚙️ AJUSTES</button>
 </div>
 
 <!-- PARTIDOS -->
 <div id="match" class="panel hidden">
-
 <h2>⚽ ELIGE TU PARTIDO</h2>
-
 <label>Tu equipo
 <select id="team">
 <option value="barca">FC Barcelona</option>
@@ -365,7 +135,6 @@ select,input{
 <option value="arsenal">Arsenal</option>
 </select>
 </label>
-
 <label>Rival
 <select id="rival">
 <option value="madrid">Real Madrid</option>
@@ -379,17 +148,28 @@ select,input{
 <option value="arsenal">Arsenal</option>
 </select>
 </label>
-
-<button onclick="startGame()">🚀 EMPEZAR PARTIDO</button>
+<button onclick="startGame()">EMPEZAR PARTIDO</button>
 <button onclick="show('menu')">VOLVER</button>
+</div>
 
+<!-- CARRERA -->
+<div id="career" class="panel hidden">
+<h2>🏆 MODO CARRERA</h2>
+<p id="careerInfo"></p>
+<button onclick="openWorld()">IR A BARCELONA</button>
+<button onclick="show('menu')">VOLVER</button>
+</div>
+
+<!-- TORNEOS -->
+<div id="tournaments" class="panel hidden">
+<h2>🌍 TORNEOS</h2>
+<p>Champions League · Liga · Copa</p>
+<button onclick="show('menu')">VOLVER</button>
 </div>
 
 <!-- AJUSTES -->
 <div id="settings" class="panel hidden">
-
 <h2>⚙️ AJUSTES</h2>
-
 <label>Duración
 <select id="duration">
 <option value="180">3 minutos</option>
@@ -400,7 +180,6 @@ select,input{
 <option value="5400">90 minutos</option>
 </select>
 </label>
-
 <label>Dificultad
 <select id="difficulty">
 <option value="easy">Fácil</option>
@@ -408,212 +187,237 @@ select,input{
 <option value="hard">Difícil</option>
 </select>
 </label>
-
 <label>Cámara
 <select id="cameraMode">
 <option value="close">Cerca</option>
 <option value="far" selected>Lejos</option>
 </select>
 </label>
-
-<button onclick="saveSettings()">GUARDAR AJUSTES</button>
+<button onclick="saveSettings()">GUARDAR</button>
 <button onclick="show('menu')">VOLVER</button>
-
 <p id="saved"></p>
-
-</div>
-
-<!-- CARRERA -->
-<div id="career" class="panel hidden">
-
-<h2>🏆 MODO CARRERA</h2>
-<p>Tu aventura como entrenador empieza aquí.</p>
-<p>Próximamente: temporadas, fichajes y contratos.</p>
-<button onclick="show('menu')">VOLVER</button>
-
-</div>
-
-<!-- TORNEOS -->
-<div id="tournaments" class="panel hidden">
-
-<h2>🌍 TORNEOS</h2>
-<p>Champions League · Liga · Copa</p>
-<button onclick="show('menu')">VOLVER</button>
-
 </div>
 
 <!-- OPEN WORLD -->
 <div id="worldScreen" class="hidden">
-
 <h2>🌍 BARCELONA 3D</h2>
-
 <div id="worldGame"></div>
-
-<p>W A S D: Moverse | SHIFT: Correr</p>
-
+<p>W A S D: caminar/conducir · SHIFT: correr · F: entrar/salir del coche</p>
 <button onclick="exitWorld()">VOLVER AL MENÚ</button>
-
 </div>
 
 <!-- PARTIDO 3D -->
 <div id="gameScreen" class="hidden">
-
 <div id="game">
 <div id="score">0 - 0 | 10:00</div>
 <div id="message">⚽ CARGANDO...</div>
 </div>
-
-<div id="gameControls">
-
+<div id="help">
+<b>CONTROLES</b><br>
+W A S D: Moverse · SHIFT: Correr · ESPACIO: Chutar · E: Pasar · P: Pausar
+</div>
 <button onclick="pauseGame()">⏸️ PAUSA</button>
 <button onclick="exitGame()">SALIR DEL PARTIDO</button>
-
-<div id="help">
-<b>🎮 CONTROLES</b><br>
-W A S D: Moverse<br>
-SHIFT: Correr<br>
-ESPACIO: Chutar<br>
-E: Pasar<br>
-P: Pausar
-</div>
-
-</div>
 </div>
 
 <script>
-
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 function show(id){
-
- document.querySelectorAll(
-  '.panel,#gameScreen,#worldScreen'
- ).forEach(e=>e.classList.add('hidden'));
-
- $('createScreen').classList.add('hidden');
-
+ document.querySelectorAll('.panel,#gameScreen,#worldScreen')
+ .forEach(e=>e.classList.add('hidden'));
  $(id).classList.remove('hidden');
 }
 
-// CREACIÓN DEL JUGADOR
+for(let n=1;n<=99;n++){
+ const option=document.createElement('option');
+ option.value=n;
+ option.textContent=n;
+ if(n===10)option.selected=true;
+ $('playerNumber').appendChild(option);
+}
 
-let playerProfile = {
- name:'Jugador',
- number:10,
- hair:'short',
- boots:'black'
+let playerProfile={
+ name:'Jugador',number:10,hair:'short',boots:'black'
+};
+
+let careerData={
+ money:10000,house:null,car:'CUPRA Raval',carUnlocked:false
 };
 
 try{
- const savedPlayer =
-  JSON.parse(localStorage.getItem('fcPlayer')||'null');
-
- if(savedPlayer){
-  playerProfile={...playerProfile,...savedPlayer};
- }
+ const p=JSON.parse(localStorage.getItem('fcPlayer')||'null');
+ if(p)playerProfile={...playerProfile,...p};
+ const c=JSON.parse(localStorage.getItem('fcCareer')||'null');
+ if(c)careerData={...careerData,...c};
 }catch(e){}
 
 $('playerName').value=playerProfile.name;
-$('playerNumber').value=String(playerProfile.number);
+$('playerNumber').value=playerProfile.number;
 $('playerHair').value=playerProfile.hair;
 $('playerBoots').value=playerProfile.boots;
 
 function updatePreview(){
-
- $('previewName').textContent =
-  $('playerName').value.trim().toUpperCase() || 'JUGADOR';
-
- $('previewNumber').textContent =
-  $('playerNumber').value;
+ $('previewName').textContent=
+  $('playerName').value.trim().toUpperCase()||'JUGADOR';
+ $('previewNumber').textContent=$('playerNumber').value;
 }
 
 $('playerName').addEventListener('input',updatePreview);
 $('playerNumber').addEventListener('change',updatePreview);
-
 updatePreview();
 
 function getPlayerProfile(){
-
  return {
-  name:$('playerName').value.trim().slice(0,16) || 'Jugador',
+  name:$('playerName').value.trim().slice(0,16)||'Jugador',
   number:Number($('playerNumber').value),
   hair:$('playerHair').value,
-  boots:$('playerBoots').value,
-  kit:'barcelona-2026-27'
+  boots:$('playerBoots').value
  };
 }
 
-function playCareer(){
+function saveCareer(){
+ localStorage.setItem('fcCareer',JSON.stringify(careerData));
+}
 
+function savePlayer(){
  playerProfile=getPlayerProfile();
-
- localStorage.setItem(
-  'fcPlayer',
-  JSON.stringify(playerProfile)
- );
-
- openWorld();
+ localStorage.setItem('fcPlayer',JSON.stringify(playerProfile));
 }
 
-// AJUSTES
+function beginCareer(){
+ savePlayer();
+ if(!careerData.house){
+  updateMoney();
+  show('homeScreen');
+ }else{
+  enterNewLife();
+ }
+}
 
-const defaults={
- duration:'600',
- difficulty:'normal',
- camera:'far'
-};
+function updateMoney(){
+ $('money').textContent=careerData.money.toLocaleString('es-ES');
+}
 
-let settings={...defaults};
+function buyHouse(type,price){
+ if(careerData.house){
+  alert('Ya tienes una casa.');
+  return;
+ }
+ if(careerData.money<price){
+  $('houseMessage').textContent='No tienes suficiente dinero.';
+  return;
+ }
 
-try{
- settings={
-  ...defaults,
-  ...JSON.parse(localStorage.getItem('fcSettings')||'{}')
+ const names={
+  modern:'Casa moderna con piscina',
+  mansion:'Mansión de lujo',
+  villa:'Villa con garaje privado'
  };
-}catch(e){}
 
-$('duration').value=settings.duration;
-$('difficulty').value=settings.difficulty;
-$('cameraMode').value=settings.camera;
+ careerData.money-=price;
+ careerData.house=type;
+ careerData.carUnlocked=true;
+ careerData.houseName=names[type];
+
+ saveCareer();
+
+ $('houseName').textContent='Has comprado: '+names[type];
+ show('moveInScreen');
+}
+
+function enterNewLife(){
+ if(!careerData.house){
+  show('homeScreen');
+  return;
+ }
+
+ savePlayer();
+
+ playerProfile.house=careerData.house;
+ playerProfile.car='CUPRA Raval';
+ playerProfile.carColor='black';
+ playerProfile.carUnlocked=true;
+ playerProfile.money=careerData.money;
+
+ localStorage.setItem('fcPlayer',JSON.stringify(playerProfile));
+ saveCareer();
+
+ $('welcome').textContent='¡Bienvenido, '+playerProfile.name+'!';
+ $('menuMoney').textContent=careerData.money.toLocaleString('es-ES');
+ show('menu');
+}
 
 function saveSettings(){
-
- settings={
+ const settings={
   duration:$('duration').value,
   difficulty:$('difficulty').value,
   camera:$('cameraMode').value
  };
-
- localStorage.setItem(
-  'fcSettings',
-  JSON.stringify(settings)
- );
-
+ localStorage.setItem('fcSettings',JSON.stringify(settings));
  $('saved').textContent='✅ Ajustes guardados';
 }
 
-// PARTIDOS Y OPEN WORLD
+try{
+ const s=JSON.parse(localStorage.getItem('fcSettings')||'null');
+ if(s){
+  $('duration').value=s.duration||'600';
+  $('difficulty').value=s.difficulty||'normal';
+  $('cameraMode').value=s.camera||'far';
+ }
+}catch(e){}
 
 let gameModule=null;
 let worldModule=null;
 
-async function startGame(){
+async function openWorld(){
+ if(!careerData.house){
+  updateMoney();
+  show('homeScreen');
+  return;
+ }
 
+ show('worldScreen');
+
+ try{
+  if(worldModule)worldModule.disposeWorld();
+  worldModule=await import('./world.js');
+  worldModule.startWorld({
+   container:$('worldGame'),
+   player:{
+    ...playerProfile,
+    house:careerData.house,
+    car:'CUPRA Raval',
+    carColor:'black',
+    carUnlocked:true
+   }
+  });
+ }catch(error){
+  console.error(error);
+  alert('Error al abrir Barcelona: '+error.message);
+ }
+}
+
+function exitWorld(){
+ if(worldModule){
+  worldModule.disposeWorld();
+  worldModule=null;
+ }
+ show('menu');
+}
+
+async function startGame(){
  if($('team').value===$('rival').value){
   alert('¡Elige dos equipos diferentes!');
   return;
  }
 
  show('gameScreen');
-
  $('message').textContent='⚽ PREPARANDO EL ESTADIO...';
 
  try{
-
   if(gameModule)gameModule.dispose();
-
   gameModule=await import('./football.js');
-
   gameModule.startFootball({
    container:$('game'),
    team:$('team').value,
@@ -623,85 +427,36 @@ async function startGame(){
    camera:$('cameraMode').value,
    player:playerProfile
   });
-
  }catch(error){
-
   console.error(error);
   $('message').textContent='ERROR: '+error.message;
-
  }
-}
-
-async function openWorld(){
-
- show('worldScreen');
-
- try{
-
-  if(worldModule)worldModule.disposeWorld();
-
-  worldModule=await import('./world.js');
-
-  worldModule.startWorld({
-   container:$('worldGame'),
-   player:playerProfile,
-   city:'Barcelona',
-   startingLocation:'Camp Nou'
-  });
-
- }catch(error){
-
-  console.error(error);
-
-  $('worldScreen').insertAdjacentHTML(
-   'beforeend',
-   '<p style="color:#ff7777">ERROR: '+
-   error.message+'</p>'
-  );
-
- }
-}
-
-function exitWorld(){
-
- if(worldModule){
-  worldModule.disposeWorld();
-  worldModule=null;
- }
-
- show('menu');
 }
 
 function pauseGame(){
-
- if(gameModule && gameModule.togglePause){
-  gameModule.togglePause();
- }
+ if(gameModule&&gameModule.togglePause)gameModule.togglePause();
 }
 
 function exitGame(){
-
  if(gameModule){
   gameModule.dispose();
   gameModule=null;
  }
-
  show('menu');
 }
 
 window.addEventListener('beforeunload',()=>{
-
  if(gameModule)gameModule.dispose();
-
  if(worldModule)worldModule.disposeWorld();
-
 });
 
-// PRIMERA PANTALLA: CREAR JUGADOR
-
-show('createScreen');
-
+if(careerData.house){
+ $('welcome').textContent='¡Bienvenido de nuevo!';
+ $('menuMoney').textContent=careerData.money.toLocaleString('es-ES');
+ show('menu');
+}else{
+ show('createScreen');
+}
 </script>
-
 </body>
 </html>
