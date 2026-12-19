@@ -1265,3 +1265,5 @@ export function disposeWorld(){
  flightTime=0;
  matchStarted=false;
 }
+export function startWorld(options){
+ 
