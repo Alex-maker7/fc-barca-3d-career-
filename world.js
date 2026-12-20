@@ -1408,7 +1408,143 @@ function createAgent(){
 
  scene.add(agent);
 }
+function toggleCar(){
 
+ if(!car || !player)return;
+
+ if(!driving){
+
+  const distance=player.position.distanceTo(car.position);
+
+  if(distance>6)return;
+
+  driving=true;
+  player.visible=false;
+
+ }else{
+
+  driving=false;
+  player.visible=true;
+
+  player.position.set(
+   car.position.x+3,
+   0,
+   car.position.z
+  );
+ }
+}
+
+function talkToAgent(){
+
+ if(!player)return;
+
+ const distance=player.position.distanceTo(
+  new THREE.Vector3(0,0,-119)
+ );
+
+ if(distance<8){
+  console.log("Agente: ¿Quieres viajar a París?");
+ }
+}
+
+function startMatch(){
+
+ if(arrivedParis){
+  matchStarted=true;
+  console.log("¡Partido iniciado!");
+ }
+}
+
+function updateDoors(dt){
+
+ if(!doorLeft || !doorRight)return;
+
+ const target=player &&
+  player.position.distanceTo(
+   new THREE.Vector3(0,0,AIRPORT_FRONT)
+  )<12 ? 1 : 0;
+
+ doorAmount=THREE.MathUtils.lerp(
+  doorAmount,
+  target,
+  dt*2
+ );
+
+ doorLeft.position.x=-1.3-doorAmount*1.3;
+ doorRight.position.x=1.3+doorAmount*1.3;
+}
+
+function createAirportArrows(){
+
+ const arrowGeometry=new THREE.ConeGeometry(.7,2,8);
+
+ airportArrow=new THREE.Mesh(
+  arrowGeometry,
+  new THREE.MeshStandardMaterial({
+   color:0xffff00,
+   emissive:0x665500
+  })
+ );
+
+ airportArrow.position.set(0,4,-110);
+
+ scene.add(airportArrow);
+}
+
+function updateAirportArrows(){
+
+ if(!airportArrow)return;
+
+ airportArrow.rotation.y+=0.02;
+ airportArrow.position.y=4+Math.sin(clock.elapsedTime*2)*.3;
+}
+
+function createPlane(){
+
+ plane=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.CylinderGeometry(.7,.7,12,16),
+  new THREE.MeshStandardMaterial({
+   color:0xffffff
+  })
+ );
+
+ body.rotation.x=Math.PI/2;
+ plane.add(body);
+
+ const wings=new THREE.Mesh(
+  new THREE.BoxGeometry(20,.25,3),
+  new THREE.MeshStandardMaterial({
+   color:0xcccccc
+  })
+ );
+
+ plane.add(wings);
+
+ plane.position.set(0,20,-200);
+ plane.visible=false;
+
+ scene.add(plane);
+}
+
+function updateFlight(dt){
+
+ if(!flightStarted || !plane)return;
+
+ flightTime+=dt;
+
+ plane.visible=true;
+ plane.position.z-=dt*20;
+
+ if(flightTime>10){
+
+  flightStarted=false;
+  arrivedParis=true;
+
+  console.log("¡Has llegado a París!");
+ }
+}
 // ================================================
 // PARTE 4 - CÁMARA, CONTROLES Y FINAL DEL JUEGO
 // ================================================
