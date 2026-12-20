@@ -1436,6 +1436,19 @@ function toggleCar(){
 
 function talkToAgent(){
 
+ function talkToAgent(){
+
+ if(!player)return;
+
+ const distance=player.position.distanceTo(
+  new THREE.Vector3(0,0,-119)
+ );
+
+ if(distance<8){
+  console.log("AGENTE: ¡Hola! Pulsa B para comprar tu billete a París.");
+ }
+}
+ 
  if(!player)return;
 
  const distance=player.position.distanceTo(
@@ -1519,7 +1532,6 @@ function createPlane(){
    color:0xcccccc
   })
  );
-
  plane.add(wings);
 
  plane.position.set(0,20,-200);
@@ -1529,6 +1541,43 @@ function createPlane(){
 }
 
 function updateFlight(dt){
+ 
+ function createParis(){
+
+ // Suelo de París
+ box(300,.2,300,0x777777,0,-.2,0);
+
+ // Carreteras
+ box(18,.1,300,0x292d32,0,-.05,0);
+ box(300,.1,18,0x292d32,0,-.04,0);
+
+ // Edificios de París
+ const buildings=[
+  [-35,15,-30,0xe6d6bd],
+  [35,18,-30,0xd8c6ae],
+  [-35,20,30,0xe5d5c0],
+  [35,14,30,0xd9c8b3],
+  [-70,16,0,0xe8dcc9],
+  [70,19,0xe2d2bd]
+ ];
+
+ for(const [x,h,z,color] of buildings){
+
+  box(22,h,22,color,x,h/2,z);
+
+  for(let i=-1;i<=1;i++){
+   for(let j=1;j<h/4;j++){
+    box(2,1.8,.15,0x75bce5,
+     x+i*6,j*4,z-11.1);
+   }
+  }
+ }
+
+ // Torre Eiffel
+ createEiffelTower();
+
+ console.log("¡Bienvenido a París!");
+}
 
  if(!flightStarted || !plane)return;
 
@@ -1537,13 +1586,59 @@ function updateFlight(dt){
  plane.visible=true;
  plane.position.z-=dt*20;
 
- if(flightTime>10){
+if(flightTime>10){
 
-  flightStarted=false;
-  arrivedParis=true;
+ flightStarted=false;
+ arrivedParis=true;
 
-  console.log("¡Has llegado a París!");
+ plane.visible=false;
+
+ createParis();
+
+ player.position.set(0,0,0);
+
+ console.log("¡Has llegado a París!");
+}
+function buyTicket(){
+
+ if(ticketBought){
+  console.log("Ya tienes un billete para París.");
+  return;
  }
+
+ ticketBought=true;
+
+ console.log("¡Billete comprado para París!");
+ console.log("Acércate al avión para viajar.");
+}
+
+function boardPlane(){
+
+ if(!ticketBought){
+  console.log("Primero debes comprar un billete.");
+  return;
+ }
+
+ if(flightStarted)return;
+
+ const distance=player.position.distanceTo(
+  new THREE.Vector3(0,0,-125)
+ );
+
+ if(distance>15){
+  console.log("Acércate al avión.");
+  return;
+ }
+
+ flightStarted=true;
+ flightTime=0;
+
+ if(plane){
+  plane.visible=true;
+  plane.position.set(0,20,-125);
+ }
+
+ console.log("¡Despegando hacia París!");
 }
 // ================================================
 // PARTE 4 - CÁMARA, CONTROLES Y FINAL DEL JUEGO
@@ -1645,6 +1740,21 @@ function onKeyUp(e){
  keys[e.code] = false;
 }
 
+if(e.code === "KeyE"){
+ talkToAgent();
+}
+
+if(e.code === "KeyB"){
+ buyTicket();
+}
+
+if(e.code === "KeyF"){
+ if(driving){
+  toggleCar();
+ }else{
+  boardPlane();
+ }
+}
 // MOVIMIENTO
 function moveWorld(dt){
 
@@ -1853,39 +1963,6 @@ export function startWorld(options){
  sun.position.set(40,80,30);
 
  scene.add(sun);
-
- createCity();
- createEiffelTower();
- createCampNou();
- createHouse();
- createAirport();
- createAirportArrows();
- createPlayer(); 
-createPedestrians();
-createTraffic();
- createPlane();
-
- if(profile.carUnlocked){
-  createCar();
- }
-
- clock = new THREE.Clock();
-
- running = true;
-
- window.addEventListener(
-  "keydown",
-  onKeyDown
- );
-
- window.addEventListener(
-  "keyup",
-  onKeyUp
- );
-activateMouse();
- animate();
-}
-
 
 // CERRAR MUNDO Y LIBERAR MEMORIA
 export function disposeWorld(){
