@@ -1,4 +1,5 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from 
+ 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 // ================================================
 // VARIABLES PRINCIPALES
@@ -1386,7 +1387,8 @@ function animate(){
  );
 
  moveWorld(dt);
-
+updatePedestrians(dt);
+updateTraffic(dt);
  updateDoors(dt);
  updateAirportArrows();
  updateFlight(dt);
@@ -1463,7 +1465,9 @@ export function startWorld(options){
  createHouse();
  createAirport();
  createAirportArrows();
- createPlayer();
+ createPlayer(); 
+createPedestrians();
+createTraffic();
  createPlane();
 
  if(profile.carUnlocked){
