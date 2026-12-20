@@ -1490,6 +1490,7 @@ createTraffic();
 
  animate();
 }
+activateMouse();
 
 // CERRAR MUNDO Y LIBERAR MEMORIA
 export function disposeWorld(){
