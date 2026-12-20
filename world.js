@@ -1225,6 +1225,189 @@ function createAgent(){
 
  scene.add(agent);
 }
+function toggleCar(){
+
+ if(!car || !player)return;
+
+ if(!driving){
+
+  const distance=player.position.distanceTo(car.position);
+
+  if(distance>6)return;
+
+  driving=true;
+  player.visible=false;
+
+ }else{
+
+  driving=false;
+  player.visible=true;
+
+  player.position.set(
+   car.position.x+3,
+   0,
+   car.position.z
+  );
+ }
+}
+
+function talkToAgent(){
+
+ if(!player)return;
+
+ const distance=player.position.distanceTo(
+  new THREE.Vector3(0,0,-119)
+ );
+
+ if(distance<8){
+  console.log("Agente: ¿Quieres viajar a París?");
+ }
+}
+
+function startMatch(){
+
+ if(arrivedParis){
+  matchStarted=true;
+  console.log("¡Partido iniciado!");
+ }
+}
+
+function updateDoors(dt){
+
+ if(!doorLeft || !doorRight)return;
+
+ const target=player &&
+  player.position.distanceTo(
+   new THREE.Vector3(0,0,AIRPORT_FRONT)
+  )<12 ? 1 : 0;
+
+ doorAmount=THREE.MathUtils.lerp(
+  doorAmount,
+  target,
+  dt*2
+ );
+
+ doorLeft.position.x=-1.3-doorAmount*1.3;
+ doorRight.position.x=1.3+doorAmount*1.3;
+}
+
+function createAirportArrows(){
+
+ const arrowGeometry=new THREE.ConeGeometry(.7,2,8);
+
+ airportArrow=new THREE.Mesh(
+  arrowGeometry,
+  new THREE.MeshStandardMaterial({
+   color:0xffff00,
+   emissive:0x665500
+  })
+ );
+
+ airportArrow.position.set(0,4,-110);
+
+ scene.add(airportArrow);
+}
+
+function updateAirportArrows(){
+
+ if(!airportArrow)return;
+
+ airportArrow.rotation.y+=0.02;
+ airportArrow.position.y=4+Math.sin(clock.elapsedTime*2)*.3;
+}
+
+function createPlane(){
+
+ plane=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.CylinderGeometry(.7,.7,12,16),
+  new THREE.MeshStandardMaterial({
+   color:0xffffff
+  })
+ );
+
+ body.rotation.x=Math.PI/2;
+ plane.add(body);
+
+ const wings=new THREE.Mesh(
+  new THREE.BoxGeometry(20,.25,3),
+  new THREE.MeshStandardMaterial({
+   color:0xcccccc
+  })
+ );
+function createAirport(){
+
+ box(80,1,45,0x777e84,0,.2,AIRPORT_Z);
+
+ box(75,1,35,0xb7d4e5,0,12.5,AIRPORT_Z);
+
+ box(.7,12,35,0xb7d4e5,-37.2,6,AIRPORT_Z);
+
+ box(.7,12,35,0xb7d4e5,37.2,6,AIRPORT_Z);
+
+ box(75,12,.7,0xb7d4e5,0,6,-142.2);
+
+ const glass = new THREE.MeshStandardMaterial({
+  color:0x74b9d9,
+  transparent:true,
+  opacity:.65
+ });
+
+ for(const x of [-21.25,21.25]){
+
+  const panel = new THREE.Mesh(
+   new THREE.BoxGeometry(32.5,7,.3),
+   glass
+  );
+
+  panel.position.set(x,6,AIRPORT_FRONT);
+
+  scene.add(panel);
+ }
+
+ doorLeft = new THREE.Mesh(
+  new THREE.BoxGeometry(2.5,7,.3),
+  glass
+ );
+
+ doorRight = doorLeft.clone();
+
+ doorLeft.position.set(-1.3,3.5,AIRPORT_FRONT);
+
+ doorRight.position.set(1.3,3.5,AIRPORT_FRONT);
+
+ scene.add(doorLeft,doorRight);
+
+ box(150,.2,24,0x303338,0,0,-165);
+
+ box(12,2,3,0xeeeeee,0,1,-120);
+
+ createAgent();
+}
+
+// ================================================
+// AGENTE DE VIAJES
+// ================================================
+
+function createAgent(){
+
+ const agent = new THREE.Group();
+
+ const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(.5,.8,4,10),
+  new THREE.MeshStandardMaterial({
+   color:0x202c50
+  })
+ );
+
+ head.position.y=2.55;
+ agent.add(head);
+
+ agent.position.set(0,0,-119);
+
+ scene.add(agent);
+}
 
 // ================================================
 // PARTE 4 - CÁMARA, CONTROLES Y FINAL DEL JUEGO
@@ -1458,6 +1641,82 @@ export function startWorld(options){
  sun.position.set(40,80,30);
 
  scene.add(sun);
+ createCity();
+ createEiffelTower();
+ createCampNou();
+ createHouse();
+ createAirport();
+ createAirportArrows();
+
+ createPlayer();
+ createPedestrians();
+ createTraffic();
+ createPlane();
+
+ if(profile.carUnlocked){
+  createCar();
+ }
+
+ clock = new THREE.Clock();
+
+ running = true;
+
+ window.addEventListener("keydown",onKeyDown);
+ window.addEventListener("keyup",onKeyUp);
+
+ activateMouse();
+
+ animate();
+}
+
+ scene = new THREE.Scene();
+
+ scene.background = new THREE.Color(0x87ceeb);
+
+ scene.fog = new THREE.Fog(
+  0x87ceeb,
+  150,
+  380
+ );
+
+ camera = new THREE.PerspectiveCamera(
+  75,
+  container.clientWidth / container.clientHeight,
+  0.1,
+  1000
+ );
+
+ renderer = new THREE.WebGLRenderer({
+  antialias:true
+ });
+
+ renderer.setSize(
+  container.clientWidth,
+  container.clientHeight
+ );
+
+ renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio,2)
+ );
+
+ container.appendChild(renderer.domElement);
+
+ scene.add(
+  new THREE.HemisphereLight(
+   0xffffff,
+   0x536b42,
+   2
+  )
+ );
+
+ const sun = new THREE.DirectionalLight(
+  0xffffff,
+  2
+ );
+
+ sun.position.set(40,80,30);
+
+ scene.add(sun);
 
  createCity();
  createEiffelTower();
@@ -1487,10 +1746,10 @@ createTraffic();
   "keyup",
   onKeyUp
  );
-
+activateMouse();
  animate();
 }
-activateMouse();
+
 
 // CERRAR MUNDO Y LIBERAR MEMORIA
 export function disposeWorld(){
