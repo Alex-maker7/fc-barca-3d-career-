@@ -22,7 +22,6 @@ let plane;
 let flightTime = 0;
 let matchStarted = false;
 
-let firstPerson = true;
 let yaw = 0;
 let pitch = 0;
 
