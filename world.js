@@ -1,17 +1,16 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-
-// ================================================
-// VARIABLES PRINCIPALES
-// ================================================
+import * as THREE from 
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 let scene, camera, renderer, clock;
 let player, car, plane;
 let container;
+
 let profile = {};
 let keys = {};
 
 let running = false;
 let animation = null;
+
 let driving = false;
 let firstPerson = true;
 
@@ -41,8 +40,10 @@ const AIRPORT_FRONT = -107.3;
 const HOUSE_X = 70;
 const HOUSE_Z = 55;
 
+const WORLD_LIMIT = 140;
+
 // ================================================
-// PAÍSES Y CIUDADES
+// PAÍSES
 // ================================================
 
 const countries = [
@@ -61,6 +62,21 @@ const countries = [
 let currentCountry = 'España';
 
 // ================================================
+// MATERIALES
+// ================================================
+
+function createMaterial(color, options={}) {
+
+    return new THREE.MeshStandardMaterial({
+        color,
+        roughness: options.roughness ?? 0.8,
+        metalness: options.metalness ?? 0,
+        transparent: options.transparent ?? false,
+        opacity: options.opacity ?? 1
+    });
+}
+
+// ================================================
 // CREAR CUBOS
 // ================================================
 
@@ -68,9 +84,7 @@ function box(w,h,d,color,x,y,z,parent=scene) {
 
     const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(w,h,d),
-        new THREE.MeshStandardMaterial({
-            color:color
-        })
+        createMaterial(color)
     );
 
     mesh.position.set(x,y,z);
@@ -89,21 +103,28 @@ function box(w,h,d,color,x,y,z,parent=scene) {
 
 function createLighting() {
 
-    scene.add(
-        new THREE.HemisphereLight(
-            0xffffff,
-            0x536b42,
-            2
-        )
+    const ambient = new THREE.HemisphereLight(
+        0xffffff,
+        0x536b42,
+        2
     );
+
+    scene.add(ambient);
 
     const sun = new THREE.DirectionalLight(
         0xffffff,
-        2
+        2.5
     );
 
     sun.position.set(40,80,30);
     sun.castShadow = true;
+
+    sun.shadow.mapSize.set(2048,2048);
+
+    sun.shadow.camera.left = -150;
+    sun.shadow.camera.right = 150;
+    sun.shadow.camera.top = 150;
+    sun.shadow.camera.bottom = -150;
 
     scene.add(sun);
 }
@@ -114,14 +135,11 @@ function createLighting() {
 
 function createCity() {
 
-    // Suelo
-
     box(300,.2,300,0x55585d,0,-.2,0);
 
     // Carreteras
 
     box(18,.1,300,0x292d32,0,-.05,0);
-
     box(300,.1,18,0x292d32,0,-.04,0);
 
     // Edificios
@@ -156,7 +174,6 @@ function createCity() {
                     j*4,
                     z-11.1
                 );
-
             }
         }
     }
@@ -164,17 +181,14 @@ function createCity() {
     // Parques
 
     box(35,.3,25,0x368b45,-75,0,0);
-
     box(35,.3,25,0x368b45,75,0,0);
 
     // Tiendas
 
     box(17,9,13,0xeeeeee,-28,4.5,-65);
-
     box(17,2,.3,0x111111,-28,9,-58.3);
 
     box(17,9,13,0x222222,28,4.5,-65);
-
     box(17,2,.3,0xffffff,28,9,-58.3);
 
     // Árboles
@@ -182,19 +196,18 @@ function createCity() {
     for(let i=0;i<20;i++) {
 
         const x=(i%10)*17-80;
-
         const z=Math.floor(i/10)*40-15;
 
         box(1,5,1,0x79502c,x,2.5,z);
 
         const leaves = new THREE.Mesh(
             new THREE.SphereGeometry(4,8,8),
-            new THREE.MeshStandardMaterial({
-                color:0x238b43
-            })
+            createMaterial(0x238b43)
         );
 
         leaves.position.set(x,7,z);
+
+        leaves.castShadow = true;
 
         scene.add(leaves);
     }
@@ -217,30 +230,21 @@ function createEiffelTower() {
 
             const leg = new THREE.Mesh(
                 new THREE.CylinderGeometry(.35,1.1,22,8),
-                new THREE.MeshStandardMaterial({
-                    color:0x76513a
-                })
+                createMaterial(0x76513a)
             );
 
-            leg.position.set(
-                x+px,
-                11,
-                z+pz
-            );
+            leg.position.set(x+px,11,z+pz);
 
             scene.add(leg);
         }
     }
 
     box(13,1,13,0x76513a,x,8,z);
-
     box(8,1,8,0x76513a,x,17,z);
 
     const antenna = new THREE.Mesh(
         new THREE.CylinderGeometry(.15,.35,12,8),
-        new THREE.MeshStandardMaterial({
-            color:0x76513a
-        })
+        createMaterial(0x76513a)
     );
 
     antenna.position.set(x,29,z);
@@ -249,133 +253,93 @@ function createEiffelTower() {
 }
 
 // ================================================
-// CAMP NOU
+// CÁMARA
 // ================================================
 
-function createCampNou() {
+function updateCamera() {
 
-    const z=100;
+    if(!player || !camera) return;
 
-    box(82,1,65,0x777777,0,.4,z);
+    if(insideHouse) return;
 
-    box(75,13,5,0x183a68,0,7,z-30);
+    if(firstPerson && !driving) {
 
-    box(75,13,5,0x183a68,0,7,z+30);
+        const eyeHeight = 2.65;
 
-    box(5,13,55,0x183a68,-35,7,z);
-
-    box(5,13,55,0x183a68,35,7,z);
-
-    for(let x=-32;x<=32;x+=4) {
-
-        box(.4,12,.2,0x9bd5ed,x,7,z-32);
-
-        box(.4,12,.2,0x9bd5ed,x,7,z+32);
-    }
-
-    const levels = [
-        {y:3,w:57,d:43,h:4,c:0x233d72},
-        {y:7,w:65,d:51,h:4,c:0x173b78},
-        {y:11,w:73,d:59,h:4,c:0x263e75}
-    ];
-
-    for(const level of levels) {
-
-        box(
-            level.w,
-            level.h,
-            4,
-            level.c,
+        const forward = new THREE.Vector3(
+            Math.sin(yaw),
             0,
-            level.y,
-            z-23
+            Math.cos(yaw)
         );
 
-        box(
-            level.w,
-            level.h,
-            4,
-            level.c,
+        camera.position.set(
+            player.position.x,
+            player.position.y+eyeHeight,
+            player.position.z
+        );
+
+        camera.lookAt(
+            camera.position.x+forward.x*10,
+            camera.position.y+Math.sin(pitch)*10,
+            camera.position.z+forward.z*10
+        );
+
+    } else {
+
+        const target = driving ? car : player;
+
+        const offset = new THREE.Vector3(
             0,
-            level.y,
-            z+23
+            6,
+            -12
         );
 
-        box(
-            4,
-            level.h,
-            level.d,
-            level.c,
-            -29,
-            level.y,
-            z
+        offset.applyAxisAngle(
+            new THREE.Vector3(0,1,0),
+            target.rotation.y
         );
 
-        box(
-            4,
-            level.h,
-            level.d,
-            level.c,
-            29,
-            level.y,
-            z
+        camera.position.copy(target.position).add(offset);
+
+        camera.lookAt(
+            target.position.x,
+            target.position.y+1,
+            target.position.z
         );
-    }
-
-    // Techo
-
-    box(82,2,7,0xdce5eb,0,17,z-30);
-
-    box(82,2,7,0xdce5eb,0,17,z+30);
-
-    box(7,2,48,0xdce5eb,-37,17,z);
-
-    box(7,2,48,0xdce5eb,37,17,z);
-
-    // Campo
-
-    box(44,.2,30,0x258c42,0,1,z);
-
-    box(.2,.05,30,0xffffff,-22,1.13,z);
-
-    box(.2,.05,30,0xffffff,22,1.13,z);
-
-    box(44,.05,.2,0xffffff,0,1.13,z-15);
-
-    box(44,.05,.2,0xffffff,0,1.13,z+15);
-
-    box(.15,.05,30,0xffffff,0,1.13,z);
-
-    const circle = new THREE.Mesh(
-        new THREE.TorusGeometry(4,.12,8,48),
-        new THREE.MeshStandardMaterial({
-            color:0xffffff
-        })
-    );
-
-    circle.rotation.x=Math.PI/2;
-
-    circle.position.set(0,1.15,z);
-
-    scene.add(circle);
-
-    // Vestuarios
-
-    box(34,3,.6,0x173b78,0,20,z-34);
-
-    box(15,8,1,0x80c7e9,0,4,z-33);
-
-    box(8,5,12,0x26364d,0,2.5,z+40);
-
-    box(10,.5,13,0xaaaaaa,0,5,z+40);
-
-    box(14,5,12,0x9aadb8,0,2.5,z+53);
-
-    for(let x=-5;x<=5;x+=2.5) {
-
-        box(1.5,3,.5,0x263b57,x,2.2,z+47);
     }
 }
+
+function toggleCamera() {
+
+    firstPerson = !firstPerson;
+
+    console.log(
+        firstPerson
+        ? 'Primera persona'
+        : 'Tercera persona'
+    );
+}
+
+// ================================================
+// REDIMENSIONAR PANTALLA
+// ================================================
+
+function onResize() {
+
+    if(!camera || !renderer || !container) return;
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+
+    if(width<=0 || height<=0) return;
+
+    camera.aspect = width/height;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width,height);
+}
+
 
 // ================================================
 // CASA DEL JUGADOR
@@ -383,19 +347,18 @@ function createCampNou() {
 
 function createHouse() {
 
-    const type=profile.house||'modern';
+    const type = profile.house || 'modern';
 
     const colors = {
-        modern:0xe6e5df,
-        mansion:0xd9d2c7,
-        villa:0xe0e0df
+        modern: 0xe6e5df,
+        mansion: 0xd9d2c7,
+        villa: 0xe0e0df
     };
 
-    const houseColor=colors[type]||0xe6e5df;
+    const houseColor = colors[type] || colors.modern;
 
-    const width=type==='mansion'?30:22;
-
-    const depth=type==='mansion'?24:19;
+    const width = type === 'mansion' ? 30 : 22;
+    const depth = type === 'mansion' ? 24 : 19;
 
     // Jardín
 
@@ -404,33 +367,28 @@ function createHouse() {
     // Casa
 
     box(
-        width,
-        8,
-        depth,
+        width,8,depth,
         houseColor,
-        HOUSE_X,
-        4,
-        HOUSE_Z
+        HOUSE_X,4,HOUSE_Z
     );
 
     // Ventanas
 
-    box(
-        5,4,.2,0x75c9ed,
-        HOUSE_X-6,4,
-        HOUSE_Z-depth/2-.12
-    );
+    for(const x of [-6,6]) {
 
-    box(
-        5,4,.2,0x75c9ed,
-        HOUSE_X+6,4,
-        HOUSE_Z-depth/2-.12
-    );
+        box(
+            5,4,.2,
+            0x75c9ed,
+            HOUSE_X+x,4,
+            HOUSE_Z-depth/2-.12
+        );
+    }
 
     // Puerta
 
     box(
-        2.5,5,.3,0x70462c,
+        2.5,5,.3,
+        0x70462c,
         HOUSE_X,2.5,
         HOUSE_Z-depth/2-.25
     );
@@ -477,7 +435,7 @@ function createHouse() {
 
     for(let i=0;i<5;i++) {
 
-        const x=HOUSE_X-17+i*8;
+        const x = HOUSE_X-17+i*8;
 
         box(
             .5,3,.5,
@@ -487,9 +445,7 @@ function createHouse() {
 
         const tree = new THREE.Mesh(
             new THREE.SphereGeometry(2,8,8),
-            new THREE.MeshStandardMaterial({
-                color:0x25843a
-            })
+            createMaterial(0x25843a)
         );
 
         tree.position.set(x,4,HOUSE_Z+22);
@@ -497,28 +453,333 @@ function createHouse() {
         scene.add(tree);
     }
 }
+
+// ================================================
+// INTERIOR DE CASA
+// ================================================
+
+function createHouseInterior(x,z) {
+
+    const room = new THREE.Group();
+
+    const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(18,.3,15),
+        createMaterial(0xbba58b)
+    );
+
+    floor.position.y=.15;
+    room.add(floor);
+
+    const wallMaterial = createMaterial(0xe9e3d8);
+
+    function wall(w,h,d,px,py,pz) {
+
+        const mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(w,h,d),
+            wallMaterial
+        );
+
+        mesh.position.set(px,py,pz);
+        room.add(mesh);
+    }
+
+    // Paredes
+
+    wall(18,4,.4,0,2,-7.5);
+    wall(.4,4,15,-9,2,0);
+    wall(.4,4,15,9,2,0);
+    wall(18,4,.4,0,2,7.5);
+
+    // Sofá
+
+    const sofa = new THREE.Mesh(
+        new THREE.BoxGeometry(5,1.2,1.5),
+        createMaterial(0x384d78)
+    );
+
+    sofa.position.set(-4,.8,-4);
+    room.add(sofa);
+
+    // Respaldo del sofá
+
+    const sofaBack = new THREE.Mesh(
+        new THREE.BoxGeometry(5,1.5,.4),
+        createMaterial(0x263957)
+    );
+
+    sofaBack.position.set(-4,1.2,-4.8);
+    room.add(sofaBack);
+
+    // Mesa
+
+    const table = new THREE.Mesh(
+        new THREE.BoxGeometry(3,.3,2),
+        createMaterial(0x70462c)
+    );
+
+    table.position.set(0,1,0);
+    room.add(table);
+
+    // Televisión
+
+    const tv = new THREE.Mesh(
+        new THREE.BoxGeometry(4,2,.2),
+        createMaterial(0x080808,{
+            metalness:.4,
+            roughness:.2
+        })
+    );
+
+    tv.position.set(0,2,-6.8);
+    room.add(tv);
+
+    // Pantalla
+
+    const screen = new THREE.Mesh(
+        new THREE.BoxGeometry(3.7,1.7,.03),
+        createMaterial(0x183a68,{
+            emissive:0x102040
+        })
+    );
+
+    screen.position.set(0,2,-6.65);
+    room.add(screen);
+
+    // Cama
+
+    const bed = new THREE.Mesh(
+        new THREE.BoxGeometry(5,.6,3),
+        createMaterial(0xffffff)
+    );
+
+    bed.position.set(5,.5,3);
+    room.add(bed);
+
+    // Cabecero
+
+    const headboard = new THREE.Mesh(
+        new THREE.BoxGeometry(5,1.5,.3),
+        createMaterial(0x70462c)
+    );
+
+    headboard.position.set(5,1,4.5);
+    room.add(headboard);
+
+    // Iluminación
+
+    const lamp = new THREE.PointLight(
+        0xffe0a0,
+        1.5,
+        15
+    );
+
+    lamp.position.set(0,3,0);
+    room.add(lamp);
+
+    room.position.set(x,0,z);
+
+    scene.add(room);
+
+    room.visible = false;
+
+    interiors.push(room);
+
+    return room;
+}
+
+// ================================================
+// ENTRAR Y SALIR DE CASA
+// ================================================
+
+function enterHouse() {
+
+    if(!player || driving) return;
+
+    if(!insideHouse) {
+
+        const distance = player.position.distanceTo(
+            new THREE.Vector3(
+                HOUSE_X,0,HOUSE_Z-10
+            )
+        );
+
+        if(distance>9) {
+
+            console.log('Acércate a la puerta de casa.');
+            return;
+        }
+
+        if(interiors.length===0) {
+
+            createHouseInterior(
+                HOUSE_X,
+                HOUSE_Z
+            );
+        }
+
+        activeInterior = interiors[0];
+
+        activeInterior.visible = true;
+
+        player.visible = false;
+
+        camera.position.set(
+            HOUSE_X,3,HOUSE_Z
+        );
+
+        camera.lookAt(
+            HOUSE_X,1.5,HOUSE_Z-5
+        );
+
+        insideHouse = true;
+
+        console.log('Has entrado en casa.');
+
+    } else {
+
+        if(activeInterior) {
+            activeInterior.visible = false;
+        }
+
+        player.visible = true;
+
+        player.position.set(
+            HOUSE_X,0,HOUSE_Z-13
+        );
+
+        insideHouse = false;
+
+        console.log('Has salido de casa.');
+    }
+}
+
+// ================================================
+// JUGADOR
+// ================================================
+
+function createPlayer() {
+
+    player = new THREE.Group();
+
+    const skin = createMaterial(0xe5b58c);
+    const blue = createMaterial(0x174bd1);
+    const red = createMaterial(0xa50044);
+    const shorts = createMaterial(0x172b65);
+
+    const bootColors = {
+        black:0x171717,
+        white:0xffffff,
+        red:0xe52b39,
+        blue:0x1767db,
+        gold:0xe5bd35
+    };
+
+    const boots = createMaterial(
+        bootColors[profile.boots] || 0x171717
+    );
+
+    // Camiseta
+
+    const body = new THREE.Mesh(
+        new THREE.CapsuleGeometry(.62,.9,4,12),
+        blue
+    );
+
+    body.position.y = 1.65;
+    player.add(body);
+
+    // Rayas blaugranas
+
+    for(const x of [-.4,-.2,.2,.4]) {
+
+        const stripe = new THREE.Mesh(
+            new THREE.BoxGeometry(.12,1.2,.035),
+            red
+        );
+
+        stripe.position.set(x,1.65,.58);
+        player.add(stripe);
+    }
+
+    // Pantalones
+
+    const pants = new THREE.Mesh(
+        new THREE.BoxGeometry(1.05,.55,.65),
+        shorts
+    );
+
+    pants.position.y = .75;
+    player.add(pants);
+
+    // Piernas y botas
+
+    for(const x of [-.25,.25]) {
+
+        const leg = new THREE.Mesh(
+            new THREE.CylinderGeometry(.19,.17,.75,10),
+            skin
+        );
+
+        leg.position.set(x,.25,0);
+        player.add(leg);
+
+        const boot = new THREE.Mesh(
+            new THREE.BoxGeometry(.38,.2,.55),
+            boots
+        );
+
+        boot.position.set(x,.02,.13);
+        player.add(boot);
+    }
+
+    // Cabeza
+
+    const head = new THREE.Mesh(
+        new THREE.SphereGeometry(.52,16,16),
+        skin
+    );
+
+    head.position.y = 2.75;
+    player.add(head);
+
+    // Pelo
+
+    const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(
+            .54,12,12,0,Math.PI*2,0,Math.PI/2
+        ),
+        createMaterial(0x302018)
+    );
+
+    hair.position.y = 3.08;
+    player.add(hair);
+
+    scene.add(player);
+
+    player.position.set(0,0,0);
+}
+
 // ================================================
 // COCHE CUPRA NEGRO
 // ================================================
 
 function createCar() {
 
+    if(car) return;
+
     car = new THREE.Group();
 
-    const black = new THREE.MeshStandardMaterial({
-        color:0x101114,
+    const black = createMaterial(0x101114,{
         metalness:.8,
         roughness:.25
     });
 
-    const glass = new THREE.MeshStandardMaterial({
-        color:0x263b50,
+    const glass = createMaterial(0x263b50,{
         metalness:.5,
         roughness:.15
     });
 
-    const red = new THREE.MeshStandardMaterial({
-        color:0xff172d,
+    const red = createMaterial(0xff172d,{
         emissive:0x550000
     });
 
@@ -529,7 +790,7 @@ function createCar() {
         black
     );
 
-    base.position.y=.8;
+    base.position.y = .8;
     car.add(base);
 
     // Cabina
@@ -585,13 +846,11 @@ function createCar() {
 
     // Ruedas
 
-    const tireMaterial = new THREE.MeshStandardMaterial({
-        color:0x080808,
+    const tireMaterial = createMaterial(0x080808,{
         roughness:.9
     });
 
-    const rimMaterial = new THREE.MeshStandardMaterial({
-        color:0x999999,
+    const rimMaterial = createMaterial(0x999999,{
         metalness:.8
     });
 
@@ -604,7 +863,7 @@ function createCar() {
                 tireMaterial
             );
 
-            wheel.rotation.z=Math.PI/2;
+            wheel.rotation.z = Math.PI/2;
             wheel.position.set(x,.48,z);
             car.add(wheel);
 
@@ -613,11 +872,13 @@ function createCar() {
                 rimMaterial
             );
 
-            rim.rotation.z=Math.PI/2;
+            rim.rotation.z = Math.PI/2;
             rim.position.set(x*1.01,.48,z);
             car.add(rim);
         }
     }
+
+    // Posición del garaje
 
     car.position.set(
         HOUSE_X+18,
@@ -629,311 +890,63 @@ function createCar() {
 }
 
 // ================================================
-// JUGADOR
+// ENTRAR Y SALIR DEL COCHE
 // ================================================
 
-function createPlayer() {
+function toggleCar() {
 
-    player = new THREE.Group();
+    if(!car || !player || insideHouse) return;
 
-    const skin = new THREE.MeshStandardMaterial({
-        color:0xe5b58c
-    });
+    if(!driving) {
 
-    const blue = new THREE.MeshStandardMaterial({
-        color:0x174bd1
-    });
-
-    const red = new THREE.MeshStandardMaterial({
-        color:0xa50044
-    });
-
-    const shorts = new THREE.MeshStandardMaterial({
-        color:0x172b65
-    });
-
-    const bootColors = {
-        black:0x171717,
-        white:0xffffff,
-        red:0xe52b39,
-        blue:0x1767db,
-        gold:0xe5bd35
-    };
-
-    const boots = new THREE.MeshStandardMaterial({
-        color:bootColors[profile.boots]||0x171717
-    });
-
-    // Camiseta
-
-    const body = new THREE.Mesh(
-        new THREE.CapsuleGeometry(.62,.9,4,12),
-        blue
-    );
-
-    body.position.y=1.65;
-    player.add(body);
-
-    // Rayas blaugranas
-
-    for(const x of [-.4,-.2,.2,.4]) {
-
-        const stripe = new THREE.Mesh(
-            new THREE.BoxGeometry(.12,1.2,.035),
-            red
+        const distance = player.position.distanceTo(
+            car.position
         );
 
-        stripe.position.set(x,1.65,.58);
-        player.add(stripe);
-    }
+        if(distance>6) {
 
-    // Pantalones
-
-    const pants = new THREE.Mesh(
-        new THREE.BoxGeometry(1.05,.55,.65),
-        shorts
-    );
-
-    pants.position.y=.75;
-    player.add(pants);
-
-    // Piernas y botas
-
-    for(const x of [-.25,.25]) {
-
-        const leg = new THREE.Mesh(
-            new THREE.CylinderGeometry(.19,.17,.75,10),
-            skin
-        );
-
-        leg.position.set(x,.25,0);
-        player.add(leg);
-
-        const boot = new THREE.Mesh(
-            new THREE.BoxGeometry(.38,.2,.55),
-            boots
-        );
-
-        boot.position.set(x,.02,.13);
-        player.add(boot);
-    }
-
-    // Cabeza
-
-    const head = new THREE.Mesh(
-        new THREE.SphereGeometry(.52,16,16),
-        skin
-    );
-
-    head.position.y=2.75;
-    player.add(head);
-
-    // Pelo
-
-    const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(
-            .54,12,12,0,Math.PI*2,0,Math.PI/2
-        ),
-        new THREE.MeshStandardMaterial({
-            color:0x302018
-        })
-    );
-
-    hair.position.y=3.08;
-    player.add(hair);
-
-    scene.add(player);
-
-    player.position.set(0,0,0);
-}
-
-// ================================================
-// INTERIOR DE CASA
-// ================================================
-
-function createHouseInterior(x,z) {
-
-    const room = new THREE.Group();
-
-    // Suelo
-
-    const floor = new THREE.Mesh(
-        new THREE.BoxGeometry(18,.3,15),
-        new THREE.MeshStandardMaterial({
-            color:0xbba58b
-        })
-    );
-
-    floor.position.y=.15;
-    room.add(floor);
-
-    // Paredes
-
-    const wallMaterial = new THREE.MeshStandardMaterial({
-        color:0xe9e3d8
-    });
-
-    function wall(w,h,d,px,py,pz) {
-
-        const mesh = new THREE.Mesh(
-            new THREE.BoxGeometry(w,h,d),
-            wallMaterial
-        );
-
-        mesh.position.set(px,py,pz);
-        room.add(mesh);
-    }
-
-    wall(18,4,.4,0,2,-7.5);
-    wall(.4,4,15,-9,2,0);
-    wall(.4,4,15,9,2,0);
-    wall(18,4,.4,0,2,7.5);
-
-    // Sofá
-
-    const sofa = new THREE.Mesh(
-        new THREE.BoxGeometry(5,1.2,1.5),
-        new THREE.MeshStandardMaterial({
-            color:0x384d78
-        })
-    );
-
-    sofa.position.set(-4,.8,-4);
-    room.add(sofa);
-
-    // Mesa
-
-    const table = new THREE.Mesh(
-        new THREE.BoxGeometry(3,.3,2),
-        new THREE.MeshStandardMaterial({
-            color:0x70462c
-        })
-    );
-
-    table.position.set(0,1,0);
-    room.add(table);
-
-    // Televisión
-
-    const tv = new THREE.Mesh(
-        new THREE.BoxGeometry(4,2,.2),
-        new THREE.MeshStandardMaterial({
-            color:0x080808,
-            emissive:0x101020
-        })
-    );
-
-    tv.position.set(0,2,-6.8);
-    room.add(tv);
-
-    // Cama
-
-    const bed = new THREE.Mesh(
-        new THREE.BoxGeometry(5,.6,3),
-        new THREE.MeshStandardMaterial({
-            color:0xffffff
-        })
-    );
-
-    bed.position.set(5,.5,3);
-    room.add(bed);
-
-    // Iluminación
-
-    const lamp = new THREE.PointLight(
-        0xffe0a0,
-        1.5,
-        12
-    );
-
-    lamp.position.set(0,3,0);
-    room.add(lamp);
-
-    room.position.set(x,0,z);
-
-    scene.add(room);
-
-    room.visible=false;
-
-    interiors.push(room);
-
-    return room;
-}
-
-// ================================================
-// ENTRAR Y SALIR DE CASA
-// ================================================
-
-function enterHouse() {
-
-    if(!player)return;
-
-    const distance = player.position.distanceTo(
-        new THREE.Vector3(
-            HOUSE_X,0,HOUSE_Z-10
-        )
-    );
-
-    if(distance>9)return;
-
-    if(!insideHouse) {
-
-        if(interiors.length===0) {
-            createHouseInterior(HOUSE_X,HOUSE_Z);
+            console.log('Acércate al CUPRA.');
+            return;
         }
 
-        activeInterior=interiors[0];
+        driving = true;
+        player.visible = false;
 
-        activeInterior.visible=true;
-
-        player.visible=false;
-
-        camera.position.set(
-            HOUSE_X,2.6,HOUSE_Z
-        );
-
-        camera.lookAt(
-            HOUSE_X,2,HOUSE_Z-5
-        );
-
-        insideHouse=true;
+        console.log('Has entrado en el CUPRA.');
 
     } else {
 
-        activeInterior.visible=false;
+        driving = false;
 
-        player.visible=true;
+        player.visible = true;
 
         player.position.set(
-            HOUSE_X,0,HOUSE_Z-13
+            car.position.x+3,
+            0,
+            car.position.z
         );
 
-        insideHouse=false;
+        console.log('Has salido del CUPRA.');
     }
 }
 
 // ================================================
-// PEATONES
+// CREAR PEATONES
 // ================================================
 
 function createPedestrian(x,z,color) {
 
     const pedestrian = new THREE.Group();
 
-    const shirt = new THREE.MeshStandardMaterial({
-        color:color
-    });
-
-    const skin = new THREE.MeshStandardMaterial({
-        color:0xe5b58c
-    });
+    const shirt = createMaterial(color);
+    const skin = createMaterial(0xe5b58c);
 
     const body = new THREE.Mesh(
         new THREE.CapsuleGeometry(.35,.8,4,8),
         shirt
     );
 
-    body.position.y=1.2;
+    body.position.y = 1.2;
     pedestrian.add(body);
 
     const head = new THREE.Mesh(
@@ -941,13 +954,13 @@ function createPedestrian(x,z,color) {
         skin
     );
 
-    head.position.y=2.1;
+    head.position.y = 2.1;
     pedestrian.add(head);
 
     pedestrian.position.set(x,0,z);
 
     pedestrian.userData.direction =
-        Math.random()<.5?1:-1;
+        Math.random()<.5 ? 1 : -1;
 
     pedestrian.userData.speed =
         1+Math.random()*1.5;
@@ -974,8 +987,8 @@ function createPedestrians() {
 
     for(let i=0;i<18;i++) {
 
-        const x=Math.random()*120-60;
-        const z=Math.random()*120-60;
+        const x = Math.random()*120-60;
+        const z = Math.random()*120-60;
 
         createPedestrian(
             x,
@@ -999,15 +1012,16 @@ function updatePedestrians(dt) {
             dt;
 
         if(pedestrian.position.x>85) {
-            pedestrian.userData.direction=-1;
+
+            pedestrian.userData.direction = -1;
         }
 
         if(pedestrian.position.x<-85) {
-            pedestrian.userData.direction=1;
+
+            pedestrian.userData.direction = 1;
         }
     }
 }
-
 // ================================================
 // COCHES DE TRÁFICO
 // ================================================
@@ -1016,8 +1030,7 @@ function createTrafficCar(x,z,color,direction) {
 
     const vehicle = new THREE.Group();
 
-    const material = new THREE.MeshStandardMaterial({
-        color:color,
+    const material = createMaterial(color,{
         metalness:.5,
         roughness:.35
     });
@@ -1032,9 +1045,7 @@ function createTrafficCar(x,z,color,direction) {
 
     const cabin = new THREE.Mesh(
         new THREE.BoxGeometry(1.7,.8,2),
-        new THREE.MeshStandardMaterial({
-            color:0x263b50
-        })
+        createMaterial(0x263b50)
     );
 
     cabin.position.set(0,1.6,0);
@@ -1046,13 +1057,10 @@ function createTrafficCar(x,z,color,direction) {
 
             const wheel = new THREE.Mesh(
                 new THREE.CylinderGeometry(.35,.35,.2,12),
-                new THREE.MeshStandardMaterial({
-                    color:0x080808
-                })
+                createMaterial(0x080808)
             );
 
             wheel.rotation.z=Math.PI/2;
-
             wheel.position.set(x2,.4,z2);
 
             vehicle.add(wheel);
@@ -1062,7 +1070,6 @@ function createTrafficCar(x,z,color,direction) {
     vehicle.position.set(x,0,z);
 
     vehicle.userData.speed=direction*8;
-
     vehicle.userData.axis='x';
 
     scene.add(vehicle);
@@ -1116,6 +1123,7 @@ function updateTraffic(dt) {
         }
     }
 }
+
 // ================================================
 // AEROPUERTO
 // ================================================
@@ -1132,8 +1140,7 @@ function createAirport() {
 
     box(75,12,.7,0xb7d4e5,0,6,-142.2);
 
-    const glass = new THREE.MeshStandardMaterial({
-        color:0x74b9d9,
+    const glass = createMaterial(0x74b9d9,{
         transparent:true,
         opacity:.65
     });
@@ -1150,8 +1157,6 @@ function createAirport() {
         scene.add(panel);
     }
 
-    // Puertas automáticas
-
     doorLeft = new THREE.Mesh(
         new THREE.BoxGeometry(2.5,7,.3),
         glass
@@ -1159,29 +1164,16 @@ function createAirport() {
 
     doorRight = doorLeft.clone();
 
-    doorLeft.position.set(
-        -1.3,3.5,AIRPORT_FRONT
-    );
-
-    doorRight.position.set(
-        1.3,3.5,AIRPORT_FRONT
-    );
+    doorLeft.position.set(-1.3,3.5,AIRPORT_FRONT);
+    doorRight.position.set(1.3,3.5,AIRPORT_FRONT);
 
     scene.add(doorLeft,doorRight);
 
     // Pista
 
-    box(
-        150,.2,24,
-        0x303338,
-        0,0,-165
-    );
+    box(150,.2,24,0x303338,0,0,-165);
 
-    box(
-        12,2,3,
-        0xeeeeee,
-        0,1,-120
-    );
+    box(12,2,3,0xeeeeee,0,1,-120);
 
     createAgent();
 }
@@ -1196,24 +1188,18 @@ function createAgent() {
 
     const body = new THREE.Mesh(
         new THREE.CapsuleGeometry(.5,.8,4,10),
-        new THREE.MeshStandardMaterial({
-            color:0x202c50
-        })
+        createMaterial(0x202c50)
     );
 
     body.position.y=1.4;
-
     agent.add(body);
 
     const head = new THREE.Mesh(
         new THREE.SphereGeometry(.4,12,12),
-        new THREE.MeshStandardMaterial({
-            color:0xe5b58c
-        })
+        createMaterial(0xe5b58c)
     );
 
     head.position.y=2.55;
-
     agent.add(head);
 
     agent.position.set(0,0,-119);
@@ -1249,10 +1235,7 @@ function buyTicket() {
 
     if(ticketBought) {
 
-        console.log(
-            "Ya tienes un billete para París."
-        );
-
+        console.log("Ya tienes un billete para París.");
         return;
     }
 
@@ -1262,22 +1245,14 @@ function buyTicket() {
 
     if(distance>8) {
 
-        console.log(
-            "Acércate al agente de viajes."
-        );
-
+        console.log("Acércate al agente de viajes.");
         return;
     }
 
     ticketBought=true;
 
-    console.log(
-        "¡Billete comprado para París!"
-    );
-
-    console.log(
-        "Acércate al avión para viajar."
-    );
+    console.log("¡Billete comprado para París!");
+    console.log("Acércate al avión para viajar.");
 }
 
 // ================================================
@@ -1286,23 +1261,16 @@ function buyTicket() {
 
 function createAirportArrows() {
 
-    const arrowGeometry = new THREE.ConeGeometry(
-        .7,
-        2,
-        8
-    );
+    const arrowGeometry = new THREE.ConeGeometry(.7,2,8);
 
     airportArrow = new THREE.Mesh(
         arrowGeometry,
-        new THREE.MeshStandardMaterial({
-            color:0xffff00,
+        createMaterial(0xffff00,{
             emissive:0x665500
         })
     );
 
-    airportArrow.position.set(
-        0,4,-110
-    );
+    airportArrow.position.set(0,4,-110);
 
     scene.add(airportArrow);
 }
@@ -1311,7 +1279,7 @@ function updateAirportArrows() {
 
     if(!airportArrow)return;
 
-    airportArrow.rotation.y+=0.02;
+    airportArrow.rotation.y+=.02;
 
     airportArrow.position.y =
         4+Math.sin(clock.elapsedTime*2)*.3;
@@ -1327,9 +1295,7 @@ function updateDoors(dt) {
 
     const target = player &&
         player.position.distanceTo(
-            new THREE.Vector3(
-                0,0,AIRPORT_FRONT
-            )
+            new THREE.Vector3(0,0,AIRPORT_FRONT)
         )<12 ? 1 : 0;
 
     doorAmount = THREE.MathUtils.lerp(
@@ -1338,11 +1304,8 @@ function updateDoors(dt) {
         dt*2
     );
 
-    doorLeft.position.x =
-        -1.3-doorAmount*1.3;
-
-    doorRight.position.x =
-        1.3+doorAmount*1.3;
+    doorLeft.position.x=-1.3-doorAmount*1.3;
+    doorRight.position.x=1.3+doorAmount*1.3;
 }
 
 // ================================================
@@ -1355,57 +1318,41 @@ function createPlane() {
 
     const body = new THREE.Mesh(
         new THREE.CylinderGeometry(.7,.7,12,16),
-        new THREE.MeshStandardMaterial({
-            color:0xffffff
-        })
+        createMaterial(0xffffff)
     );
 
     body.rotation.x=Math.PI/2;
-
     plane.add(body);
 
     const wings = new THREE.Mesh(
         new THREE.BoxGeometry(20,.25,3),
-        new THREE.MeshStandardMaterial({
-            color:0xcccccc
-        })
+        createMaterial(0xcccccc)
     );
 
     plane.add(wings);
 
-    // Cola
-
     const tail = new THREE.Mesh(
         new THREE.BoxGeometry(4,.25,3),
-        new THREE.MeshStandardMaterial({
-            color:0x173b78
-        })
+        createMaterial(0x173b78)
     );
 
     tail.position.z=-5;
-
     plane.add(tail);
-
-    // Motores
 
     for(const x of [-5,5]) {
 
         const engine = new THREE.Mesh(
             new THREE.CylinderGeometry(.5,.5,2,12),
-            new THREE.MeshStandardMaterial({
-                color:0x555555
-            })
+            createMaterial(0x555555)
         );
 
         engine.rotation.x=Math.PI/2;
-
         engine.position.set(x,0,1);
 
         plane.add(engine);
     }
 
     plane.position.set(0,20,-200);
-
     plane.visible=false;
 
     scene.add(plane);
@@ -1419,10 +1366,7 @@ function boardPlane() {
 
     if(!ticketBought) {
 
-        console.log(
-            "Primero debes comprar un billete."
-        );
-
+        console.log("Primero debes comprar un billete.");
         return;
     }
 
@@ -1434,26 +1378,18 @@ function boardPlane() {
 
     if(distance>15) {
 
-        console.log(
-            "Acércate al avión."
-        );
-
+        console.log("Acércate al avión.");
         return;
     }
 
     flightStarted=true;
-
     flightTime=0;
 
     plane.visible=true;
 
-    plane.position.set(
-        0,20,-125
-    );
+    plane.position.set(0,20,-125);
 
-    console.log(
-        "¡Despegando hacia París!"
-    );
+    console.log("¡Despegando hacia París!");
 }
 
 // ================================================
@@ -1462,29 +1398,11 @@ function boardPlane() {
 
 function createParis() {
 
-    // Suelo
+    box(300,.2,300,0x777777,0,-.2,0);
 
-    box(
-        300,.2,300,
-        0x777777,
-        0,-.2,0
-    );
+    box(18,.1,300,0x292d32,0,-.05,0);
 
-    // Carreteras
-
-    box(
-        18,.1,300,
-        0x292d32,
-        0,-.05,0
-    );
-
-    box(
-        300,.1,18,
-        0x292d32,
-        0,-.04,0
-    );
-
-    // Edificios
+    box(300,.1,18,0x292d32,0,-.04,0);
 
     const buildings = [
         [-35,15,-30,0xe6d6bd],
@@ -1492,16 +1410,12 @@ function createParis() {
         [-35,20,30,0xe5d5c0],
         [35,14,30,0xd9c8b3],
         [-70,16,0,0xe8dcc9],
-        [70,19,0,0xe2d2bd]
+        [70,19,0,0xe2d2bd].
     ];
 
     for(const [x,h,z,color] of buildings) {
 
-        box(
-            22,h,22,
-            color,
-            x,h/2,z
-        );
+        box(22,h,22,color,x,h/2,z);
 
         for(let i=-1;i<=1;i++) {
 
@@ -1510,21 +1424,15 @@ function createParis() {
                 box(
                     2,1.8,.15,
                     0x75bce5,
-                    x+i*6,
-                    j*4,
-                    z-11.1
+                    x+i*6,j*4,z-11.1
                 );
             }
         }
     }
 
-    // Torre Eiffel
-
     createEiffelTower();
 
-    console.log(
-        "¡Bienvenido a París!"
-    );
+    console.log("¡Bienvenido a París!");
 }
 
 // ================================================
@@ -1540,36 +1448,24 @@ function updateFlight(dt) {
     plane.visible=true;
 
     plane.position.z-=dt*20;
-
     plane.position.y+=dt*2;
 
     if(flightTime>10) {
 
         flightStarted=false;
-
         arrivedParis=true;
 
         plane.visible=false;
 
-        // Crear ciudad nueva
-
         createParis();
 
-        // Colocar jugador
-
-        player.position.set(
-            0,0,0
-        );
-
+        player.position.set(0,0,0);
         player.visible=true;
 
         driving=false;
-
         currentCountry='Francia';
 
-        console.log(
-            "¡Has llegado a París!"
-        );
+        console.log("¡Has llegado a París!");
     }
 }
 
@@ -1581,18 +1477,13 @@ function startMatch() {
 
     if(!arrivedParis) {
 
-        console.log(
-            "Primero tienes que llegar a París."
-        );
-
+        console.log("Primero tienes que llegar a París.");
         return;
     }
 
     matchStarted=true;
 
-    console.log(
-        "¡PARTIDO INICIADO!"
-    );
+    console.log("¡PARTIDO INICIADO!");
 }
 
 // ================================================
@@ -1605,17 +1496,12 @@ function changeCountry(countryName) {
         item=>item.name===countryName
     );
 
-    if(!country) return;
+    if(!country)return;
 
     currentCountry=country.name;
 
-    console.log(
-        "País seleccionado: "+country.name
-    );
-
-    console.log(
-        "Ciudad: "+country.city
-    );
+    console.log("País seleccionado: "+country.name);
+    console.log("Ciudad: "+country.city);
 }
 // ================================================
 // CÁMARA
@@ -1625,13 +1511,13 @@ function updateCamera() {
 
     if(!player || !camera)return;
 
-    if(insideHouse) return;
+    if(insideHouse)return;
 
     if(firstPerson && !driving) {
 
         const eyeHeight=2.65;
 
-        const forward = new THREE.Vector3(
+        const forward=new THREE.Vector3(
             Math.sin(yaw),
             0,
             Math.cos(yaw)
@@ -1653,10 +1539,8 @@ function updateCamera() {
 
         const target=driving?car:player;
 
-        const offset = new THREE.Vector3(
-            0,
-            6,
-            -12
+        const offset=new THREE.Vector3(
+            0,6,-12
         );
 
         offset.applyAxisAngle(
@@ -1705,7 +1589,6 @@ function onMouseMove(e) {
     )return;
 
     yaw-=e.movementX*.002;
-
     pitch-=e.movementY*.002;
 
     pitch=THREE.MathUtils.clamp(
@@ -1733,55 +1616,6 @@ function activateMouse() {
 }
 
 // ================================================
-// ENTRAR EN COCHE
-// ================================================
-
-function toggleCar() {
-
-    if(!car || !player)return;
-
-    if(!driving) {
-
-        const distance=player.position.distanceTo(
-            car.position
-        );
-
-        if(distance>6) {
-
-            console.log(
-                "Acércate al coche."
-            );
-
-            return;
-        }
-
-        driving=true;
-
-        player.visible=false;
-
-        console.log(
-            "Has entrado en el CUPRA."
-        );
-
-    } else {
-
-        driving=false;
-
-        player.visible=true;
-
-        player.position.set(
-            car.position.x+3,
-            0,
-            car.position.z
-        );
-
-        console.log(
-            "Has salido del coche."
-        );
-    }
-}
-
-// ================================================
 // TECLAS
 // ================================================
 
@@ -1791,18 +1625,9 @@ function onKeyDown(e) {
 
     if(e.repeat)return;
 
-    // F: entrar o salir del coche
-
     if(e.code==="KeyF") {
-
-        if(driving) {
-            toggleCar();
-        } else {
-            toggleCar();
-        }
+        toggleCar();
     }
-
-    // E: hablar con agente o entrar en casa
 
     if(e.code==="KeyE") {
 
@@ -1824,25 +1649,18 @@ function onKeyDown(e) {
         }
     }
 
-    // B: comprar billete
-
     if(e.code==="KeyB") {
         buyTicket();
     }
-
-    // M: iniciar partido
 
     if(e.code==="KeyM") {
         startMatch();
     }
 
-    // V: cambiar cámara
-
     if(e.code==="KeyV") {
         toggleCamera();
     }
 
-    // F: viajar si estás cerca del avión
     if(e.code==="KeyG") {
         boardPlane();
     }
@@ -1860,14 +1678,10 @@ function onKeyUp(e) {
 function moveWorld(dt) {
 
     if(flightStarted)return;
-
     if(matchStarted)return;
-
     if(insideHouse)return;
 
     const direction=new THREE.Vector3();
-
-    // Movimiento según cámara
 
     const forward=new THREE.Vector3(
         Math.sin(yaw),
@@ -1881,21 +1695,10 @@ function moveWorld(dt) {
         -Math.sin(yaw)
     );
 
-    if(keys.KeyW) {
-        direction.add(forward);
-    }
-
-    if(keys.KeyS) {
-        direction.sub(forward);
-    }
-
-    if(keys.KeyD) {
-        direction.add(right);
-    }
-
-    if(keys.KeyA) {
-        direction.sub(right);
-    }
+    if(keys.KeyW)direction.add(forward);
+    if(keys.KeyS)direction.sub(forward);
+    if(keys.KeyD)direction.add(right);
+    if(keys.KeyA)direction.sub(right);
 
     if(direction.length()===0)return;
 
@@ -1974,13 +1777,9 @@ function animate() {
     limitWorld();
 
     updatePedestrians(dt);
-
     updateTraffic(dt);
-
     updateDoors(dt);
-
     updateAirportArrows();
-
     updateFlight(dt);
 
     updateCamera();
@@ -2002,7 +1801,6 @@ export function startWorld(options) {
     }
 
     container=options.container;
-
     profile=options.player||{};
 
     if(!container) {
@@ -2013,9 +1811,7 @@ export function startWorld(options) {
 
     scene=new THREE.Scene();
 
-    scene.background=new THREE.Color(
-        0x87ceeb
-    );
+    scene.background=new THREE.Color(0x87ceeb);
 
     scene.fog=new THREE.Fog(
         0x87ceeb,
@@ -2051,49 +1847,37 @@ export function startWorld(options) {
         renderer.domElement
     );
 
-    // Iluminación
+    // ILUMINACIÓN
 
     createLighting();
 
-    // Crear mundo
+    // CREAR MUNDO
 
     createCity();
-
     createEiffelTower();
-
     createCampNou();
-
     createHouse();
-
     createAirport();
-
     createAirportArrows();
 
     createPlayer();
-
     createPedestrians();
-
     createTraffic();
-
     createPlane();
 
-    // Coche desbloqueado
+    // COCHE DESBLOQUEADO
 
     if(profile.carUnlocked) {
         createCar();
     }
 
-    // Cámara inicial
+    // CÁMARA INICIAL
 
-    camera.position.set(
-        0,
-        3,
-        -10
-    );
+    camera.position.set(0,3,-10);
 
     clock=new THREE.Clock();
 
-    // Reiniciar variables
+    // REINICIAR VARIABLES
 
     yaw=0;
     pitch=0;
@@ -2108,11 +1892,15 @@ export function startWorld(options) {
 
     flightTime=0;
 
+    doorAmount=0;
+
+    currentCountry='España';
+
     keys={};
 
     running=true;
 
-    // Eventos
+    // EVENTOS
 
     window.addEventListener(
         "keydown",
@@ -2124,9 +1912,14 @@ export function startWorld(options) {
         onKeyUp
     );
 
+    window.addEventListener(
+        "resize",
+        onResize
+    );
+
     activateMouse();
 
-    // Empezar
+    // INICIAR
 
     animate();
 
@@ -2243,7 +2036,7 @@ export function disposeWorld() {
         scene=null;
     }
 
-    // Reiniciar objetos
+    // REINICIAR OBJETOS
 
     player=null;
     car=null;
@@ -2277,5 +2070,3 @@ export function disposeWorld() {
 
     flightTime=0;
 }
-
- 
